@@ -1,0 +1,298 @@
+<resources>
+    <string name="app_name">SlopNotes</string>
+
+    <!-- Feed: top bar -->
+    <string name="feed_new_count">%1$d nuove</string>
+    <string name="filter_label">Filtro: %1$s</string>
+    <string name="filter_clear">Cancella filtro</string>
+    <string name="filter_unexported">Non esportate</string>
+    <string name="action_export">Esporta</string>
+    <string name="action_settings">Impostazioni</string>
+    <string name="action_trash">Cestino e bozze</string>
+    <string name="action_search">Cerca</string>
+    <string name="action_more">Altro</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_undo">Annulla</string>
+    <string name="search_hint">Cerca nelle note…</string>
+    <string name="search_clear">Cancella ricerca</string>
+
+    <!-- Selection & pinned -->
+    <string name="selection_count">%1$d selezionate</string>
+    <string name="pinned_label">Fissate</string>
+    <string name="pinned_more">+%1$d</string>
+    <string name="pinned_unpin">Rimuovi</string>
+
+    <!-- Feed: list -->
+    <string name="date_today">Oggi</string>
+    <string name="date_yesterday">Ieri</string>
+    <string name="export_divider">Esportazione #%1$d · %2$s (%3$s)</string>
+    <plurals name="export_divider_notes">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d note</item>
+    </plurals>
+    <string name="rollback">Ripristina</string>
+    <string name="rollback_title">Annullare l\'esportazione #%1$d?</string>
+    <string name="rollback_message">Le note torneranno allo stato precedente e questa esportazione verrà rimossa.</string>
+    <string name="rollback_done">Esportazione annullata</string>
+    <string name="scroll_to_latest">Vai alle ultime</string>
+    <string name="empty_feed">Nessuna nota ancora. Scrivi la prima qui sotto.</string>
+    <string name="empty_filtered">Nessuna nota corrisponde al filtro attuale.</string>
+
+    <!-- Note bubble -->
+    <string name="note_original_deleted">Nota originale eliminata</string>
+    <string name="note_photo_only_preview">Foto</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d foto</item>
+        <item quantity="other">%d foto</item>
+    </plurals>
+    <string name="status_new">Nuova</string>
+    <string name="status_exported">Esportata</string>
+    <string name="status_modified">Modificata dopo l\'esportazione</string>
+    <string name="status_skipped">Esclusa dall\'esportazione</string>
+    <string name="status_pinned">Fissata</string>
+    <string name="menu_reply">Rispondi</string>
+    <string name="menu_edit">Modifica</string>
+    <string name="menu_categories">Categorie</string>
+    <string name="menu_pin">Fissa</string>
+    <string name="menu_unpin">Rimuovi</string>
+    <string name="menu_select">Seleziona</string>
+    <string name="menu_exclude">Escludi dall\'esportazione</string>
+    <string name="menu_include">Includi nell\'esportazione</string>
+    <string name="menu_copy">Copia testo</string>
+    <string name="menu_delete">Elimina</string>
+    <string name="note_moved_to_trash">Nota spostata nel cestino</string>
+    <plurals name="notes_moved_to_trash">
+        <item quantity="one">%d nota spostata nel cestino</item>
+        <item quantity="other">%d note spostate nel cestino</item>
+    </plurals>
+    <string name="text_copied">Copiato</string>
+
+    <!-- Input bar & media -->
+    <string name="input_hint">Scrivi una nota…</string>
+    <string name="input_send">Invia</string>
+    <string name="input_save">Salva</string>
+    <string name="input_expand">Espandi editor</string>
+    <string name="banner_replying">In risposta a</string>
+    <string name="banner_editing">Modifica</string>
+    <string name="banner_cancel">Annulla</string>
+    <string name="editor_insert_hash">Inserisci #</string>
+    <string name="editor_save_draft">Salva bozza</string>
+    <string name="action_attach_photo">Allega foto</string>
+    <string name="action_remove_photo">Rimuovi foto</string>
+    <string name="action_checklist">Checklist</string>
+    <string name="photo_limit_reached">Puoi allegare fino a %1$d foto per nota</string>
+    <string name="photo_viewer_close">Chiudi visualizzatore</string>
+    <string name="draft_saved_to_history">Bozza precedente salvata nella cronologia</string>
+    <string name="draft_saved_manual">Bozza salvata</string>
+
+    <!-- Quick note, QS tile & widget -->
+    <string name="quick_note_title">Nota rapida</string>
+    <string name="quick_note_open_app">Apri app</string>
+    <string name="quick_note_saved">Salvata</string>
+    <string name="qs_tile_label">Nota rapida</string>
+    <string name="widget_description">Annota idee al volo, controlla quelle in sospeso ed esporta per l\'IA.</string>
+    <string name="widget_add_note">Nota</string>
+    <string name="widget_locked_preview">Note nascoste (blocco attivo)</string>
+    <string name="widget_locked_short">Bloccato</string>
+    <string name="widget_empty_preview">Nessuna nota attiva</string>
+
+    <!-- Export sheet -->
+    <string name="export_title">Esporta</string>
+    <string name="export_summary">%1$d nuove, %2$d modificate</string>
+    <string name="export_summary_with_photos">%1$d nuove, %2$d modificate, %3$s</string>
+    <string name="export_selected_summary">Selezionate: %1$s</string>
+    <string name="export_selected_summary_with_photos">Selezionate: %1$s, %2$s</string>
+    <string name="export_nothing">Niente da esportare ancora. Le note nuove e modificate appariranno qui.</string>
+    <string name="export_only_tag">Solo %1$s (%2$d)</string>
+    <string name="export_all_new">Tutte le nuove note (%1$d)</string>
+    <string name="export_mode_label">Formato di esportazione</string>
+    <string name="export_mode_md_photos">.md + foto</string>
+    <string name="export_mode_zip">.zip singolo</string>
+    <string name="export_mode_md_only">Solo .md</string>
+    <string name="export_mark_as_exported">Segna come esportate</string>
+    <string name="export_share">Condividi</string>
+    <string name="export_copy">Copia .md negli appunti</string>
+    <string name="export_copied">Esportazione copiata negli appunti</string>
+    <string name="export_failed">Esportazione non riuscita</string>
+    <string name="export_chooser_title">Condividi esportazione</string>
+    <string name="export_no_categories">(nessun documento ancora)</string>
+    <string name="export_attachments_label">Allegati</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_language">Lingua dell\'app</string>
+    <string name="language_system">Predefinita di sistema</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_amoled">AMOLED nero</string>
+    <string name="theme_sepia">Caldo / Seppia</string>
+    <string name="settings_appearance">Aspetto</string>
+    <string name="settings_dyslexia_mode">Modalità dislessia</string>
+    <string name="settings_dyslexia_hint">Usa il font Andika, spaziatura più ampia tra lettere e righe, contrasto morbido e niente corsivo.</string>
+    <string name="settings_font_scale">Dimensione carattere: %1$d%%</string>
+    <string name="settings_font_preview_sample">Nota di esempio con #tag e spaziatura confortevole</string>
+    <string name="settings_bubble_density">Densità fumetti</string>
+    <string name="density_compact">Compatta</string>
+    <string name="density_normal">Normale</string>
+    <string name="density_spacious">Ampia</string>
+    <string name="settings_reduce_motion">Riduci animazioni</string>
+    <string name="settings_reduce_motion_hint">Transizioni istantanee tra schermate e scorrimento senza animazioni.</string>
+    <string name="settings_ai_template">Preset IA e modello di esportazione</string>
+    <string name="settings_ai_template_hint">Preset attivo: %1$s</string>
+    <string name="settings_ai_template_custom_hint">Preset attivo: %1$s (personalizzato)</string>
+    <string name="settings_privacy">Privacy e blocco</string>
+    <string name="settings_app_lock">Blocco app (Biometria / PIN)</string>
+    <string name="settings_app_lock_hint">Richiede impronta, volto o PIN del dispositivo e nasconde l\'anteprima nelle app recenti.</string>
+    <string name="settings_lock_timeout">Timeout blocco automatico</string>
+    <string name="lock_timeout_immediate">Subito</string>
+    <string name="lock_timeout_1m">1 minuto</string>
+    <string name="lock_timeout_5m">5 minuti</string>
+    <string name="lock_timeout_15m">15 minuti</string>
+    <string name="lock_prompt_title">Sblocca %1$s</string>
+    <string name="lock_prompt_subtitle">Conferma la tua identità per accedere alle note</string>
+    <string name="lock_setup_prompt_title">Attiva blocco app</string>
+    <string name="lock_disable_prompt_title">Conferma disattivazione blocco</string>
+    <string name="lock_disable_prompt_subtitle">Verifica biometria o PIN del dispositivo per disattivare la protezione</string>
+    <string name="lock_setup_prompt_subtitle">Verifica biometria o PIN del dispositivo per attivare la protezione</string>
+    <string name="lock_not_available">Imposta prima un blocco schermo (PIN, sequenza o biometria) nelle impostazioni del dispositivo.</string>
+    <string name="lock_screen_message">Le note sono bloccate</string>
+    <string name="lock_screen_unlock">Sblocca</string>
+    <string name="settings_icon_section">Icona e titolo</string>
+    <string name="settings_icon_hint">L\'icona nella schermata home si aggiorna in 1–3 secondi.</string>
+    <string name="settings_custom_title_label">Titolo dell\'app</string>
+    <string name="settings_custom_title_hint">Lascia vuoto per usare il nome dell\'icona selezionata.</string>
+    <string name="icon_label_slopnotes">SlopNotes</string>
+    <string name="icon_label_notes">Notes</string>
+    <string name="icon_label_inbox">Inbox</string>
+    <string name="icon_label_memo">Memo</string>
+    <string name="icon_label_log">Log</string>
+    <string name="icon_label_drafts">Drafts</string>
+    <string name="settings_backup_section">Backup locale</string>
+    <string name="settings_backup_hint">Salva tutte le note, foto, esportazioni, bozze e impostazioni in un archivio .zip.</string>
+    <string name="settings_backup_create">Crea backup (.zip)</string>
+    <string name="settings_backup_restore">Ripristina da backup</string>
+    <string name="backup_created">Backup salvato</string>
+    <string name="backup_failed">Impossibile creare il backup</string>
+    <string name="restore_confirm_title">Ripristinare dal backup?</string>
+    <string name="restore_confirm_message">Trovate %1$d note, %2$d foto, %3$d esportazioni e %4$d bozze. I dati attuali verranno sostituiti completamente.</string>
+    <string name="restore_confirm_button">Ripristina</string>
+    <string name="restore_done">Backup ripristinato</string>
+    <string name="restore_invalid">File di backup non valido o non supportato</string>
+    <string name="restore_failed">Ripristino del backup non riuscito</string>
+
+    <!-- Onboarding & AI presets -->
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_step">Passaggio %1$d di %2$d</string>
+    <string name="onboarding_ai_title">Scegli la tua IA principale</string>
+    <string name="onboarding_ai_subtitle">I modelli di esportazione si adatteranno al tuo assistente. Puoi cambiarlo in qualsiasi momento nelle Impostazioni.</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_setup_title">Configurazione rapida</string>
+    <string name="onboarding_setup_subtitle">Regola la leggibilità e le categorie iniziali dei documenti.</string>
+    <string name="onboarding_done">Inizia</string>
+    <string name="ai_preset_gemini">Google Gemini</string>
+    <string name="ai_preset_gemini_desc">Intestazioni strutturate per Google Docs con indicazioni di creazione/aggiunta</string>
+    <string name="ai_preset_chatgpt">ChatGPT</string>
+    <string name="ai_preset_chatgpt_desc">Canvas per 1 documento o file .md / .zip scaricabili per più documenti</string>
+    <string name="ai_preset_claude">Claude</string>
+    <string name="ai_preset_claude_desc">Un Artifact separato per documento più tabella riepilogativa compatta in chat</string>
+    <string name="ai_preset_obsidian">Obsidian / MD locale</string>
+    <string name="ai_preset_obsidian_desc">YAML frontmatter, [[wiki link]] e incorporamenti ![[immagine]]</string>
+    <string name="ai_preset_universal">Universale</string>
+    <string name="ai_preset_universal_desc">Markdown pulito e strutturato per qualsiasi assistente IA</string>
+
+    <!-- Prompt template editor -->
+    <string name="template_editor_title">Modello di esportazione</string>
+    <string name="template_preset_label">Preset IA</string>
+    <string name="export_lang_label">Lingua del modello di esportazione</string>
+    <string name="export_lang_follow_app">Come l\'app</string>
+    <string name="export_lang_en">English</string>
+    <string name="export_lang_ru">Русский</string>
+    <string name="export_lang_uk">Українська</string>
+    <string name="export_lang_pl">Polski</string>
+    <string name="export_lang_es">Español</string>
+    <string name="export_lang_de">Deutsch</string>
+    <string name="export_lang_fr">Français</string>
+    <string name="export_lang_it">Italiano</string>
+    <string name="export_lang_pt">Português</string>
+    <string name="template_variables_label">Inserisci variabile</string>
+    <string name="template_field_label">Modello prompt Markdown</string>
+    <string name="template_reset">Ripristina preset</string>
+    <string name="template_save">Salva</string>
+    <string name="template_saved">Modello salvato</string>
+    <string name="template_reset_done">Modello ripristinato al preset predefinito</string>
+    <string name="template_overwrite_title">Sostituire il modello personalizzato?</string>
+    <string name="template_overwrite_message">Cambiando preset verrà sovrascritto il testo del modello modificato.</string>
+    <string name="template_overwrite_confirm">Sostituisci</string>
+    <string name="settings_categories">I miei documenti / categorie</string>
+    <string name="settings_categories_hint">Questi nomi vengono passati all\'IA nel file di esportazione.</string>
+    <string name="category_hint">Nuova categoria</string>
+    <string name="category_add">Aggiungi</string>
+    <string name="category_remove">Rimuovi %1$s</string>
+    <string name="settings_alignment">Allineamento messaggi</string>
+    <string name="alignment_left">Sinistra</string>
+    <string name="alignment_right">Destra</string>
+    <string name="settings_trash">Cestino e cronologia bozze</string>
+    <string name="settings_trash_hint">Note eliminate (30 giorni) e bozze salvate.</string>
+    <string name="settings_danger_zone">Zona pericolosa</string>
+    <string name="settings_clear_all">Elimina tutte le note ed esportazioni</string>
+    <string name="clear_all_title">Eliminare tutti i dati?</string>
+    <string name="clear_all_message">Tutte le note, il cestino, le foto allegate, la cronologia delle bozze e la cronologia e i separatori di esportazione verranno eliminati definitivamente. Tema, allineamento e categorie saranno mantenuti.</string>
+    <string name="clear_all_keyword">CONFERMA</string>
+    <string name="clear_all_keyword_hint">Digita %1$s per confermare</string>
+    <string name="clear_all_confirm">Elimina tutto</string>
+    <string name="clear_all_done">Tutte le note ed esportazioni eliminate</string>
+
+    <!-- Note categories dialog -->
+    <string name="categories_title">Categorie</string>
+    <string name="categories_empty">Nessuna categoria ancora. Aggiungine una sotto.</string>
+
+    <!-- Trash & draft history -->
+    <string name="trash_title">Cestino e bozze</string>
+    <string name="trash_tab_notes">Note eliminate</string>
+    <string name="trash_tab_drafts">Cronologia bozze</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">%d giorno rimasto</item>
+        <item quantity="other">%d giorni rimasti</item>
+    </plurals>
+    <string name="trash_restore">Ripristina</string>
+    <string name="trash_delete_forever">Elimina per sempre</string>
+    <string name="trash_empty">Svuota cestino</string>
+    <string name="trash_empty_title">Svuotare il cestino?</string>
+    <string name="trash_empty_message">Tutte le note eliminate e le relative foto allegate verranno eliminate definitivamente.</string>
+    <string name="trash_clear_drafts">Cancella cronologia</string>
+    <string name="trash_clear_drafts_title">Cancellare la cronologia bozze?</string>
+    <string name="trash_clear_drafts_message">Tutte le bozze salvate verranno eliminate definitivamente.</string>
+    <string name="trash_notes_empty">Il cestino è vuoto. Le note eliminate restano qui per 30 giorni.</string>
+    <string name="trash_drafts_empty">Nessuna bozza salvata. Le bozze lunghe cancellate o sovrascritte appaiono qui.</string>
+    <string name="draft_insert">Inserisci nel campo</string>
+    <string name="draft_reason_cleared">Cancellata</string>
+    <string name="draft_reason_overwritten">Sovrascritta</string>
+    <string name="draft_reason_edit_cancelled">Modifica annullata</string>
+    <string name="draft_reason_manual">Salvata manualmente</string>
+
+    <string-array name="default_categories">
+        <item>Progetti</item>
+        <item>Idee</item>
+        <item>Attività</item>
+        <item>Note</item>
+    </string-array>
+
+    <!-- Export file templates (Italian). -->
+    <string name="export_header_block"># ISTRUZIONI PER L\'ELABORAZIONE NOTE CON IA</string>
+    <string name="export_intro_block">Analizza il flusso delle mie note grezze qui sotto, raggruppale per significato e distribuiscile nei miei documenti esistenti o in nuovi file.</string>
+    <string name="export_strict_rules_block">## REGOLE RIGIDE (SEGUIRE ALLA LETTERA)\n1. **Non riscrivere la sostanza o lo stile dell\'autore.** Mantieni le formulazioni originali, i numeri precisi, i termini, i dubbi e i dettagli. Non trasformare mai le note in testo burocratico e non omettere i piccoli dettagli.\n2. **Modifica solo la struttura intorno alle note:** raggruppa per significato, aggiungi titoli, elenchi e checklist, correggi solo refusi evidenti, unisci i thread tramite `reply_to`.\n3. **Conservazione al 100% delle voci.** Ogni nota della sezione «Nuove note» deve apparire nel risultato finale.\n4. **Collegamenti e aggiornamenti:**\n   - Se `reply_to: #ID` punta a una nota del blocco attuale — uniscile in un\'unica voce coerente.\n   - Se `reply_to: #ID` punta a una nota del blocco «Contesto (esportato in precedenza)» — NON ricreare la vecchia voce; presentala come **«Aggiunta a un argomento esistente»** collegata al contesto.\n   - Se una nota ha l\'etichetta `UPDATED` — indica esplicitamente che questa versione sostituisce la formulazione precedente.\n5. **Tag e note non classificate:** usa `#tag` come indizio per ordinare, ma dai priorità al significato. Tutto ciò che non appartiene a nessun tema va in un blocco **«Non classificate (Inbox)»**.\n6. **Immagini allegate (`note_ID_N.jpg`):** esamina con attenzione ogni foto allegata anche se priva di testo (oggetto, schema, UI, riferimento, scatto), descrivi il contesto visivo rilevante accanto alla nota e mantieni riferimenti espliciti nel formato seguente.</string>
+    <string name="export_categories_block">## I MIEI DOCUMENTI E CATEGORIE ATTUALI\nSe una nota è adatta qui — presentala come aggiunta al documento corrispondente. Se il tema è nuovo — suggerisci un nome breve per un nuovo documento.\nUna nota con `cat: ...` è stata assegnata dall\'autore a quei documenti/categorie — trattala come un forte suggerimento.\n{{CATEGORIES_LIST}}</string>
+    <string name="export_format_gemini">## FORMATO DI RISPOSTA (GOOGLE DOCS / GEMINI)\n- Organizza l\'output con una gerarchia pulita di titoli (`#`, `##`, `###`) pronta da incollare in Google Docs.\n- Se hai accesso agli strumenti Google Docs / Workspace, sei esplicitamente autorizzato a creare nuovi Google Docs o aggiungere contenuti a quelli esistenti.\n- Per ogni documento indica: **Documento:** `[Nome]` (`Aggiungi all\'esistente` o `Crea nuovo`), contenuto pulito conservando le parole dell\'autore e **ID coperti:** `#...`.\n- Cita le foto allegate come `[Insert image: note_ID_N.jpg — breve descrizione]`.</string>
+    <string name="export_format_chatgpt">## FORMATO DI RISPOSTA (CHATGPT)\n- Se tutto riguarda **1 documento** — mostralo in modo pulito in Canvas o in un singolo blocco Markdown strutturato.\n- Se le note si dividono in **2 o più documenti** — genera file `.md` scaricabili (o un unico archivio `.zip`) e fornisci in chat un breve indice con ogni documento e **ID coperti:** `#...`.\n- Cita le foto allegate come `![breve descrizione](note_ID_N.jpg)`.</string>
+    <string name="export_format_claude">## FORMATO DI RISPOSTA (CLAUDE)\n- Crea un **Artifact separato** per ciascun documento di destinazione (`Aggiungi all\'esistente` o `Crea nuovo`) con Markdown pulito fedele al testo dell\'autore.\n- Nella risposta principale in chat, mostra una tabella riepilogativa compatta con documento, azione (`Aggiungi` / `Crea`) e **ID coperti:** `#...`.\n- Cita le foto allegate come `![breve descrizione](note_ID_N.jpg)`.</string>
+    <string name="export_format_obsidian">## FORMATO DI RISPOSTA (OBSIDIAN / MARKDOWN LOCALE)\n- Inserisci ogni documento in un blocco di codice Markdown separato con il nome del file sopra (es. `Projects/Nome.md`).\n- Per i nuovi file includi YAML frontmatter:\n```yaml\n---\ncreated: {{EXPORT_TIMESTAMP}}\ntags: [...]\n---\n```\n- Usa `[[Wiki link]]` per collegare temi affini e includi **ID coperti:** `#...`.\n- Incorpora le foto allegate con sintassi Obsidian: `![[note_ID_N.jpg]]` seguito da una breve descrizione visiva.</string>
+    <string name="export_format_universal">## FORMATO DI RISPOSTA\n- Separa il risultato finale per documenti con una linea orizzontale `---`.\n- Per ogni blocco specifica:\n  - **Documento:** `[Nome]` (`Aggiungi all\'esistente` o `Crea nuovo`)\n  - **Contenuto:** Markdown pulito e strutturato con il testo dell\'autore preservato.\n  - **ID coperti:** `#...`\n- Cita le foto allegate come `![breve descrizione](note_ID_N.jpg)`.</string>
+    <string name="export_metadata_block">---\n## METADATI ESPORTAZIONE\n- **Esportazione:** #{{EXPORT_NUMBER}}\n- **Data:** {{EXPORT_TIMESTAMP}}\n- **Note:** {{NOTES_COUNT}}</string>
+    <string name="export_context_template">---\n## CONTESTO (ESPORTATO IN PRECEDENZA — NON RICREARE, USARE SOLO PER COMPRENDERE LE RISPOSTE)\n\n{{CONTEXT_NOTES}}</string>
+    <string name="export_notes_template">---\n## NUOVE NOTE DA ELABORARE\n\n{{NOTES_BODY}}</string>
+</resources>

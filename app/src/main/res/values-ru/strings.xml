@@ -1,0 +1,306 @@
+<resources>
+    <string name="app_name">SlopNotes</string>
+
+    <!-- Feed: top bar -->
+    <string name="feed_new_count">%1$d новых</string>
+    <string name="filter_label">Фильтр: %1$s</string>
+    <string name="filter_clear">Сбросить фильтр</string>
+    <string name="filter_unexported">Невыгруженные</string>
+    <string name="action_export">Экспорт</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_trash">Корзина и черновики</string>
+    <string name="action_search">Поиск</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_undo">Отменить</string>
+    <string name="search_hint">Поиск по заметкам…</string>
+    <string name="search_clear">Очистить поиск</string>
+
+    <!-- Selection & pinned -->
+    <string name="selection_count">%1$d выбрано</string>
+    <string name="pinned_label">Закреплено</string>
+    <string name="pinned_more">+%1$d</string>
+    <string name="pinned_unpin">Открепить</string>
+
+    <!-- Feed: list -->
+    <string name="date_today">Сегодня</string>
+    <string name="date_yesterday">Вчера</string>
+    <string name="export_divider">Экспорт #%1$d · %2$s (%3$s)</string>
+    <plurals name="export_divider_notes">
+        <item quantity="one">%d заметка</item>
+        <item quantity="few">%d заметки</item>
+        <item quantity="many">%d заметок</item>
+        <item quantity="other">%d заметки</item>
+    </plurals>
+    <string name="rollback">Откатить</string>
+    <string name="rollback_title">Откатить экспорт #%1$d?</string>
+    <string name="rollback_message">Заметки вернутся к прежним статусам, а этот экспорт будет удалён.</string>
+    <string name="rollback_done">Экспорт отменён</string>
+    <string name="scroll_to_latest">К последним заметкам</string>
+    <string name="empty_feed">Заметок пока нет. Напишите первую ниже.</string>
+    <string name="empty_filtered">По текущему фильтру заметок нет.</string>
+
+    <!-- Note bubble -->
+    <string name="note_original_deleted">Исходная заметка удалена</string>
+    <string name="note_photo_only_preview">Фото</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d фото</item>
+        <item quantity="few">%d фото</item>
+        <item quantity="many">%d фото</item>
+        <item quantity="other">%d фото</item>
+    </plurals>
+    <string name="status_new">Новая</string>
+    <string name="status_exported">Выгружена</string>
+    <string name="status_modified">Изменена после выгрузки</string>
+    <string name="status_skipped">Исключена из экспорта</string>
+    <string name="status_pinned">Закреплена</string>
+    <string name="menu_reply">Ответить</string>
+    <string name="menu_edit">Редактировать</string>
+    <string name="menu_categories">Категории</string>
+    <string name="menu_pin">Закрепить</string>
+    <string name="menu_unpin">Открепить</string>
+    <string name="menu_select">Выбрать</string>
+    <string name="menu_exclude">Исключить из экспорта</string>
+    <string name="menu_include">Вернуть в экспорт</string>
+    <string name="menu_copy">Копировать текст</string>
+    <string name="menu_delete">Удалить</string>
+    <string name="note_moved_to_trash">Заметка перемещена в корзину</string>
+    <plurals name="notes_moved_to_trash">
+        <item quantity="one">%d заметка перемещена в корзину</item>
+        <item quantity="few">%d заметки перемещены в корзину</item>
+        <item quantity="many">%d заметок перемещено в корзину</item>
+        <item quantity="other">%d заметки перемещены в корзину</item>
+    </plurals>
+    <string name="text_copied">Скопировано</string>
+
+    <!-- Input bar & media -->
+    <string name="input_hint">Напишите заметку…</string>
+    <string name="input_send">Отправить</string>
+    <string name="input_save">Сохранить</string>
+    <string name="input_expand">Развернуть редактор</string>
+    <string name="banner_replying">Ответ на</string>
+    <string name="banner_editing">Редактирование</string>
+    <string name="banner_cancel">Отмена</string>
+    <string name="editor_insert_hash">Вставить #</string>
+    <string name="editor_save_draft">В черновики</string>
+    <string name="action_attach_photo">Прикрепить фото</string>
+    <string name="action_remove_photo">Удалить фото</string>
+    <string name="action_checklist">Чеклист</string>
+    <string name="photo_limit_reached">Можно прикрепить до %1$d фото к одной заметке</string>
+    <string name="photo_viewer_close">Закрыть просмотр</string>
+    <string name="draft_saved_to_history">Предыдущий черновик сохранён в историю</string>
+    <string name="draft_saved_manual">Черновик сохранён</string>
+
+    <!-- Quick note, QS tile & widget -->
+    <string name="quick_note_title">Быстрая заметка</string>
+    <string name="quick_note_open_app">Открыть приложение</string>
+    <string name="quick_note_saved">Сохранено</string>
+    <string name="qs_tile_label">Быстрая заметка</string>
+    <string name="widget_description">Быстрая запись заметок, счётчик невыгруженных и экспорт для ИИ.</string>
+    <string name="widget_add_note">Заметка</string>
+    <string name="widget_locked_preview">Заметки скрыты (включена блокировка)</string>
+    <string name="widget_locked_short">Заблокировано</string>
+    <string name="widget_empty_preview">Пока нет активных заметок</string>
+
+    <!-- Export sheet -->
+    <string name="export_title">Экспорт</string>
+    <string name="export_summary">%1$d новых, %2$d изменённых</string>
+    <string name="export_summary_with_photos">%1$d новых, %2$d изменённых, %3$s</string>
+    <string name="export_selected_summary">Выбрано: %1$s</string>
+    <string name="export_selected_summary_with_photos">Выбрано: %1$s, %2$s</string>
+    <string name="export_nothing">Пока нечего выгружать. Здесь появятся новые и изменённые заметки.</string>
+    <string name="export_only_tag">Только %1$s (%2$d)</string>
+    <string name="export_all_new">Все новые заметки (%1$d)</string>
+    <string name="export_mode_label">Формат экспорта</string>
+    <string name="export_mode_md_photos">.md + фото</string>
+    <string name="export_mode_zip">Единый .zip</string>
+    <string name="export_mode_md_only">Только .md</string>
+    <string name="export_mark_as_exported">Отметить как экспортированные</string>
+    <string name="export_share">Поделиться</string>
+    <string name="export_copy">Скопировать .md в буфер</string>
+    <string name="export_copied">Экспорт скопирован в буфер</string>
+    <string name="export_failed">Не удалось выполнить экспорт</string>
+    <string name="export_chooser_title">Поделиться экспортом</string>
+    <string name="export_no_categories">(документов пока нет)</string>
+    <string name="export_attachments_label">Вложения</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_language">Язык приложения</string>
+    <string name="language_system">Системный</string>
+    <string name="settings_theme">Тема оформления</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_amoled">AMOLED-чёрная</string>
+    <string name="theme_sepia">Тёплая / Сепия</string>
+    <string name="settings_appearance">Внешний вид</string>
+    <string name="settings_dyslexia_mode">Режим дислексии</string>
+    <string name="settings_dyslexia_hint">Шрифт Andika, увеличенные интервалы, мягкий контраст и отключение курсива.</string>
+    <string name="settings_font_scale">Размер шрифта: %1$d%%</string>
+    <string name="settings_font_preview_sample">Пример заметки с #тегом и удобными интервалами</string>
+    <string name="settings_bubble_density">Плотность пузырей</string>
+    <string name="density_compact">Компактная</string>
+    <string name="density_normal">Обычная</string>
+    <string name="density_spacious">Просторная</string>
+    <string name="settings_reduce_motion">Уменьшить анимации</string>
+    <string name="settings_reduce_motion_hint">Мгновенные переходы экранов и прокрутка без анимаций.</string>
+    <string name="settings_ai_template">ИИ-пресет и шаблон экспорта</string>
+    <string name="settings_ai_template_hint">Активный пресет: %1$s</string>
+    <string name="settings_ai_template_custom_hint">Активный пресет: %1$s (изменён)</string>
+    <string name="settings_privacy">Приватность и защита</string>
+    <string name="settings_app_lock">Замок на вход (Биометрия / PIN)</string>
+    <string name="settings_app_lock_hint">Запрашивает отпечаток, лицо или PIN устройства и скрывает содержимое в «Недавних».</string>
+    <string name="settings_lock_timeout">Таймаут автоблокировки</string>
+    <string name="lock_timeout_immediate">Сразу</string>
+    <string name="lock_timeout_1m">1 минута</string>
+    <string name="lock_timeout_5m">5 минут</string>
+    <string name="lock_timeout_15m">15 минут</string>
+    <string name="lock_prompt_title">Разблокировать %1$s</string>
+    <string name="lock_prompt_subtitle">Подтвердите личность для доступа к заметкам</string>
+    <string name="lock_setup_prompt_title">Включить замок на вход</string>
+    <string name="lock_disable_prompt_title">Подтвердите отключение блокировки</string>
+    <string name="lock_disable_prompt_subtitle">Подтвердите биометрию или PIN устройства, чтобы отключить защиту</string>
+    <string name="lock_setup_prompt_subtitle">Подтвердите биометрию или PIN устройства для включения защиты</string>
+    <string name="lock_not_available">Сначала настройте блокировку экрана (PIN, ключ или биометрию) в настройках устройства.</string>
+    <string name="lock_screen_message">Заметки заблокированы</string>
+    <string name="lock_screen_unlock">Разблокировать</string>
+    <string name="settings_icon_section">Иконка и название</string>
+    <string name="settings_icon_hint">Обновление иконки на рабочем столе занимает 1–3 секунды.</string>
+    <string name="settings_custom_title_label">Заголовок приложения</string>
+    <string name="settings_custom_title_hint">Оставьте пустым, чтобы показывать название выбранной иконки.</string>
+    <string name="icon_label_slopnotes">SlopNotes</string>
+    <string name="icon_label_notes">Notes</string>
+    <string name="icon_label_inbox">Inbox</string>
+    <string name="icon_label_memo">Memo</string>
+    <string name="icon_label_log">Log</string>
+    <string name="icon_label_drafts">Drafts</string>
+    <string name="settings_backup_section">Локальный бэкап</string>
+    <string name="settings_backup_hint">Сохраняет все заметки, фото, экспорты, черновики и настройки в один .zip архив.</string>
+    <string name="settings_backup_create">Создать резервную копию (.zip)</string>
+    <string name="settings_backup_restore">Восстановить из резервной копии</string>
+    <string name="backup_created">Резервная копия сохранена</string>
+    <string name="backup_failed">Не удалось создать резервную копию</string>
+    <string name="restore_confirm_title">Восстановить из резервной копии?</string>
+    <string name="restore_confirm_message">Найдено %1$d заметок, %2$d фото, %3$d экспортов и %4$d черновиков. Текущие данные будут полностью заменены.</string>
+    <string name="restore_confirm_button">Восстановить</string>
+    <string name="restore_done">Данные восстановлены из резервной копии</string>
+    <string name="restore_invalid">Некорректный или неподдерживаемый файл резервной копии</string>
+    <string name="restore_failed">Не удалось восстановить резервную копию</string>
+
+    <!-- Onboarding & AI presets -->
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_step">Шаг %1$d из %2$d</string>
+    <string name="onboarding_ai_title">Выберите основной ИИ</string>
+    <string name="onboarding_ai_subtitle">Шаблон экспорта подстроится под формат работы вашей нейросети. Это всегда можно поменять в Настройках.</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_setup_title">Быстрая настройка</string>
+    <string name="onboarding_setup_subtitle">Выберите комфортное оформление и стартовые категории документов.</string>
+    <string name="onboarding_done">Готово</string>
+    <string name="ai_preset_gemini">Google Gemini</string>
+    <string name="ai_preset_gemini_desc">Блоки под Google Документы с разрешением создавать и дополнять файлы</string>
+    <string name="ai_preset_chatgpt">ChatGPT</string>
+    <string name="ai_preset_chatgpt_desc">Canvas для 1 документа или скачиваемые .md / .zip для нескольких</string>
+    <string name="ai_preset_claude">Claude</string>
+    <string name="ai_preset_claude_desc">Отдельный Artifact на каждый документ и сводная таблица в чате</string>
+    <string name="ai_preset_obsidian">Obsidian / Локальный MD</string>
+    <string name="ai_preset_obsidian_desc">YAML frontmatter, [[вики-ссылки]] и вставки ![[фото]]</string>
+    <string name="ai_preset_universal">Универсальный</string>
+    <string name="ai_preset_universal_desc">Чистый структурированный Markdown для любой нейросети</string>
+
+    <!-- Prompt template editor -->
+    <string name="template_editor_title">Шаблон экспорта</string>
+    <string name="template_preset_label">ИИ-пресет</string>
+    <string name="export_lang_label">Язык шаблона экспорта</string>
+    <string name="export_lang_follow_app">Как в приложении</string>
+    <string name="export_lang_en">English</string>
+    <string name="export_lang_ru">Русский</string>
+    <string name="export_lang_uk">Українська</string>
+    <string name="export_lang_pl">Polski</string>
+    <string name="export_lang_es">Español</string>
+    <string name="export_lang_de">Deutsch</string>
+    <string name="export_lang_fr">Français</string>
+    <string name="export_lang_it">Italiano</string>
+    <string name="export_lang_pt">Português</string>
+    <string name="template_variables_label">Вставить переменную</string>
+    <string name="template_field_label">Шаблон промпта (.md)</string>
+    <string name="template_reset">Сбросить на пресет</string>
+    <string name="template_save">Сохранить</string>
+    <string name="template_saved">Шаблон сохранён</string>
+    <string name="template_reset_done">Шаблон сброшен на стандартный пресет</string>
+    <string name="template_overwrite_title">Заменить ваш шаблон?</string>
+    <string name="template_overwrite_message">Переключение пресета перезапишет отредактированный вами текст шаблона.</string>
+    <string name="template_overwrite_confirm">Заменить</string>
+    <string name="settings_categories">Мои документы / категории</string>
+    <string name="settings_categories_hint">Эти названия подставляются в файл экспорта для ИИ.</string>
+    <string name="category_hint">Новая категория</string>
+    <string name="category_add">Добавить</string>
+    <string name="category_remove">Удалить %1$s</string>
+    <string name="settings_alignment">Расположение сообщений</string>
+    <string name="alignment_left">Слева</string>
+    <string name="alignment_right">Справа</string>
+    <string name="settings_trash">Корзина и история черновиков</string>
+    <string name="settings_trash_hint">Удалённые заметки (хранятся 30 дней) и сохранённые черновики.</string>
+    <string name="settings_danger_zone">Опасная зона</string>
+    <string name="settings_clear_all">Удалить все заметки и экспорты</string>
+    <string name="clear_all_title">Удалить все данные?</string>
+    <string name="clear_all_message">Все заметки, корзина, прикреплённые фото, история черновиков, а также история и разделители экспортов будут удалены безвозвратно. Тема, расположение сообщений и категории сохранятся.</string>
+    <string name="clear_all_keyword">ПОДТВЕРЖДАЮ</string>
+    <string name="clear_all_keyword_hint">Введите %1$s для подтверждения</string>
+    <string name="clear_all_confirm">Удалить всё</string>
+    <string name="clear_all_done">Все заметки и экспорты удалены</string>
+
+    <!-- Note categories dialog -->
+    <string name="categories_title">Категории</string>
+    <string name="categories_empty">Пока нет категорий. Добавьте первую ниже.</string>
+
+    <!-- Trash & draft history -->
+    <string name="trash_title">Корзина и черновики</string>
+    <string name="trash_tab_notes">Удалённые заметки</string>
+    <string name="trash_tab_drafts">История черновиков</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Осталось %d дн.</item>
+        <item quantity="few">Осталось %d дн.</item>
+        <item quantity="many">Осталось %d дн.</item>
+        <item quantity="other">Осталось %d дн.</item>
+    </plurals>
+    <string name="trash_restore">Восстановить</string>
+    <string name="trash_delete_forever">Удалить навсегда</string>
+    <string name="trash_empty">Очистить корзину</string>
+    <string name="trash_empty_title">Очистить корзину?</string>
+    <string name="trash_empty_message">Все удалённые заметки и прикреплённые к ним фото будут удалены безвозвратно.</string>
+    <string name="trash_clear_drafts">Очистить историю</string>
+    <string name="trash_clear_drafts_title">Очистить историю черновиков?</string>
+    <string name="trash_clear_drafts_message">Все сохранённые черновики будут удалены безвозвратно.</string>
+    <string name="trash_notes_empty">Корзина пуста. Удалённые заметки хранятся здесь 30 дней.</string>
+    <string name="trash_drafts_empty">Сохранённых черновиков пока нет. Сюда попадают длинные черновики при очистке или перезаписи.</string>
+    <string name="draft_insert">Вставить в ввод</string>
+    <string name="draft_reason_cleared">Очищено</string>
+    <string name="draft_reason_overwritten">Перезаписано</string>
+    <string name="draft_reason_edit_cancelled">Правка отменена</string>
+    <string name="draft_reason_manual">Сохранено вручную</string>
+
+    <string-array name="default_categories">
+        <item>Проекты</item>
+        <item>Идеи</item>
+        <item>Задачи</item>
+        <item>Заметки</item>
+    </string-array>
+
+    <!-- Export file templates (Russian). -->
+    <string name="export_header_block"># ИНСТРУКЦИЯ ДЛЯ ИИ-ОБРАБОТЧИКА ЗАМЕТОК</string>
+    <string name="export_intro_block">Разбери поток моих сырых заметок ниже, сгруппируй их по смыслу и разложи по существующим документам или новым файлам.</string>
+    <string name="export_strict_rules_block">## ЖЁСТКИЕ ПРАВИЛА (СОБЛЮДАТЬ СТРОГО)\n1. **Не переписывай суть и стиль автора.** Сохраняй оригинальные формулировки, конкретные цифры, термины, сомнения и детали. Запрещено превращать заметки в канцелярский текст или выкидывать мелочи.\n2. **Редактируй только структуру вокруг заметок:** группируй по смыслу, добавляй заголовки, списки и чеклисты, исправляй только явные опечатки, объединяй цепочки сообщений по `reply_to`.\n3. **100% сохранность записей.** Каждая заметка из раздела «Новые заметки» обязана попасть в итоговый результат.\n4. **Связи и обновления:**\n   - Если `reply_to: #ID` указывает на заметку из текущего блока — объедини их в одну цельную запись.\n   - Если `reply_to: #ID` указывает на заметку из блока «Контекст (выгружено ранее)» — НЕ создавай старую запись заново, оформи блок как **«Дополнение к существующей теме»** с привязкой к контексту.\n   - Если у заметки стоит метка `UPDATED` — явно отметь, что эта редакция заменяет предыдущую формулировку.\n5. **Теги и неразобранное:** используй `#теги` как ориентир для сортировки, но приоритет отдавай смыслу. Всё, что не подходит ни к одной теме, выноси в блок **«Неразобранное (Inbox)»**.\n6. **Прикреплённые изображения (`note_ID_N.jpg`):** внимательно изучи каждое приложенное фото, даже если на нём нет текста (объект, схема, интерфейс, референс, кадр), опиши важный визуальный контекст рядом с заметкой и сохрани явную привязку файла в формате ниже.</string>
+    <string name="export_categories_block">## МОИ ТЕКУЩИЕ ДОКУМЕНТЫ И КАТЕГОРИИ\nЕсли заметка подходит сюда — оформляй её как дополнение в соответствующий документ. Если тема новая — предложи короткое название нового документа.\nЗаметка с пометкой `cat: ...` отнесена автором к этим документам/категориям — считай это сильной подсказкой.\n{{CATEGORIES_LIST}}</string>
+    <string name="export_format_gemini">## ФОРМАТ ОТВЕТА (GOOGLE ДОКУМЕНТЫ / GEMINI)\n- Оформи результат с чистой иерархией заголовков (`#`, `##`, `###`), готовой для переноса в Google Документы.\n- Если у тебя есть доступ к инструментам Google Docs / Workspace — тебе явно разрешено самостоятельно создавать новые Google Документы или дополнять существующие.\n- Для каждого блока укажи: **Документ:** `[Название]` (`Дополнить существующий` или `Создать новый`), чистое структурированное содержимое с сохранённым текстом автора и **Учтённые ID:** `#...`.\n- Привязку фото оформляй как `[Вставить изображение: note_ID_N.jpg — краткое описание]`.</string>
+    <string name="export_format_chatgpt">## ФОРМАТ ОТВЕТА (CHATGPT)\n- Если все заметки относятся к **1 документу** — выведи его в Canvas или единым структурированным Markdown-блоком.\n- Если заметки расходятся на **2 и более документов** — сгенерируй готовые скачиваемые `.md`-файлы (или единый `.zip`-архив) и выведи в чате короткое оглавление со списком документов и **Учтённые ID:** `#...`.\n- Привязку фото оформляй как `![краткое описание](note_ID_N.jpg)`.</string>
+    <string name="export_format_claude">## ФОРМАТ ОТВЕТА (CLAUDE)\n- Создай **отдельный Artifact** на каждый целевой документ (`Дополнить существующий` или `Создать новый`) с чистым Markdown и сохранённым стилем автора.\n- В самом чате выведи компактную сводную таблицу: документ, действие (`Дополнить` / `Создать`) и **Учтённые ID:** `#...`.\n- Привязку фото оформляй как `![краткое описание](note_ID_N.jpg)`.</string>
+    <string name="export_format_obsidian">## ФОРМАТ ОТВЕТА (OBSIDIAN / ЛОКАЛЬНЫЙ MARKDOWN)\n- Оформи каждый документ в отдельном кодовом блоке Markdown с указанием имени файла над блоком (например, `Projects/Название.md`).\n- Для новых файлов добавь YAML frontmatter:\n```yaml\n---\ncreated: {{EXPORT_TIMESTAMP}}\ntags: [...]\n---\n```\n- Используй `[[Вики-ссылки]]` для связи тем и указывай **Учтённые ID:** `#...`.\n- Прикреплённые фото вставляй в синтаксисе Obsidian: `![[note_ID_N.jpg]]` с кратким описанием рядом.</string>
+    <string name="export_format_universal">## ФОРМАТ ОТВЕТА\n- Раздели итоговый результат по документам горизонтальной линией `---`.\n- Для каждого блока укажи:\n  - **Документ:** `[Название]` (`Дополнить существующий` или `Создать новый`)\n  - **Содержимое:** чистый структурированный Markdown с сохранённым текстом автора.\n  - **Учтённые ID:** `#...`\n- Привязку фото оформляй как `![краткое описание](note_ID_N.jpg)`.</string>
+    <string name="export_metadata_block">---\n## МЕТАДАННЫЕ ВЫГРУЗКИ\n- **Экспорт:** #{{EXPORT_NUMBER}}\n- **Дата:** {{EXPORT_TIMESTAMP}}\n- **Записей:** {{NOTES_COUNT}}</string>
+    <string name="export_context_template">---\n## КОНТЕКСТ (ВЫГРУЖЕНО РАНЕЕ — НЕ СОЗДАВАТЬ ЗАНОВО, ИСПОЛЬЗОВАТЬ ТОЛЬКО ДЛЯ ПОНИМАНИЯ ОТВЕТОВ)\n\n{{CONTEXT_NOTES}}</string>
+    <string name="export_notes_template">---\n## НОВЫЕ ЗАМЕТКИ ДЛЯ РАЗБОРА\n\n{{NOTES_BODY}}</string>
+</resources>

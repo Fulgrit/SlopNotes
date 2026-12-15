@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:shrinkMode="safe"
+    tools:keep="@drawable/ic_qs_quick_note,@drawable/ic_widget_*,@drawable/ic_icon_*,@mipmap/ic_launcher*,@xml/slopnotes_widget_info,@xml/locales_config,@xml/file_paths,@layout/glance_*" />

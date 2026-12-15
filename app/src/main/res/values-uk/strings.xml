@@ -1,0 +1,306 @@
+<resources>
+    <string name="app_name">SlopNotes</string>
+
+    <!-- Feed: top bar -->
+    <string name="feed_new_count">%1$d нових</string>
+    <string name="filter_label">Фільтр: %1$s</string>
+    <string name="filter_clear">Скинути фільтр</string>
+    <string name="filter_unexported">Невивантажені</string>
+    <string name="action_export">Експорт</string>
+    <string name="action_settings">Налаштування</string>
+    <string name="action_trash">Кошик і чернетки</string>
+    <string name="action_search">Пошук</string>
+    <string name="action_more">Ще</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Скасувати</string>
+    <string name="action_delete">Видалити</string>
+    <string name="action_close">Закрити</string>
+    <string name="action_undo">Скасувати</string>
+    <string name="search_hint">Пошук у нотатках…</string>
+    <string name="search_clear">Очистити пошук</string>
+
+    <!-- Selection & pinned -->
+    <string name="selection_count">%1$d вибрано</string>
+    <string name="pinned_label">Закріплено</string>
+    <string name="pinned_more">+%1$d</string>
+    <string name="pinned_unpin">Відкріпити</string>
+
+    <!-- Feed: list -->
+    <string name="date_today">Сьогодні</string>
+    <string name="date_yesterday">Вчора</string>
+    <string name="export_divider">Експорт #%1$d · %2$s (%3$s)</string>
+    <plurals name="export_divider_notes">
+        <item quantity="one">%d нотатка</item>
+        <item quantity="few">%d нотатки</item>
+        <item quantity="many">%d нотаток</item>
+        <item quantity="other">%d нотатки</item>
+    </plurals>
+    <string name="rollback">Відкотити</string>
+    <string name="rollback_title">Відкотити експорт #%1$d?</string>
+    <string name="rollback_message">Нотатки повернуться до попередніх статусів, а цей експорт буде видалено.</string>
+    <string name="rollback_done">Експорт скасовано</string>
+    <string name="scroll_to_latest">До останніх нотаток</string>
+    <string name="empty_feed">Нотаток поки що немає. Напишіть першу нижче.</string>
+    <string name="empty_filtered">За поточним фільтром нотаток немає.</string>
+
+    <!-- Note bubble -->
+    <string name="note_original_deleted">Вихідну нотатку видалено</string>
+    <string name="note_photo_only_preview">Фото</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d фото</item>
+        <item quantity="few">%d фото</item>
+        <item quantity="many">%d фото</item>
+        <item quantity="other">%d фото</item>
+    </plurals>
+    <string name="status_new">Нова</string>
+    <string name="status_exported">Вивантажена</string>
+    <string name="status_modified">Змінена після вивантаження</string>
+    <string name="status_skipped">Виключена з експорту</string>
+    <string name="status_pinned">Закріплена</string>
+    <string name="menu_reply">Відповісти</string>
+    <string name="menu_edit">Редагувати</string>
+    <string name="menu_categories">Категорії</string>
+    <string name="menu_pin">Закріпити</string>
+    <string name="menu_unpin">Відкріпити</string>
+    <string name="menu_select">Вибрати</string>
+    <string name="menu_exclude">Виключити з експорту</string>
+    <string name="menu_include">Повернути до експорту</string>
+    <string name="menu_copy">Копіювати текст</string>
+    <string name="menu_delete">Видалити</string>
+    <string name="note_moved_to_trash">Нотатку переміщено до кошика</string>
+    <plurals name="notes_moved_to_trash">
+        <item quantity="one">%d нотатку переміщено до кошика</item>
+        <item quantity="few">%d нотатки переміщено до кошика</item>
+        <item quantity="many">%d нотаток переміщено до кошика</item>
+        <item quantity="other">%d нотатки переміщено до кошика</item>
+    </plurals>
+    <string name="text_copied">Скопійовано</string>
+
+    <!-- Input bar & media -->
+    <string name="input_hint">Напишіть нотатку…</string>
+    <string name="input_send">Надіслати</string>
+    <string name="input_save">Зберегти</string>
+    <string name="input_expand">Розгорнути редактор</string>
+    <string name="banner_replying">Відповідь на</string>
+    <string name="banner_editing">Редагування</string>
+    <string name="banner_cancel">Скасувати</string>
+    <string name="editor_insert_hash">Вставити #</string>
+    <string name="editor_save_draft">У чернетки</string>
+    <string name="action_attach_photo">Прикріпити фото</string>
+    <string name="action_remove_photo">Видалити фото</string>
+    <string name="action_checklist">Чеклист</string>
+    <string name="photo_limit_reached">Можна прикріпити до %1$d фото до однієї нотатки</string>
+    <string name="photo_viewer_close">Закрити перегляд</string>
+    <string name="draft_saved_to_history">Попередню чернетку збережено в історію</string>
+    <string name="draft_saved_manual">Чернетку збережено</string>
+
+    <!-- Quick note, QS tile & widget -->
+    <string name="quick_note_title">Швидка нотатка</string>
+    <string name="quick_note_open_app">Відкрити застосунок</string>
+    <string name="quick_note_saved">Збережено</string>
+    <string name="qs_tile_label">Швидка нотатка</string>
+    <string name="widget_description">Швидкий запис нотаток, лічильник невивантажених і експорт для ШІ.</string>
+    <string name="widget_add_note">Нотатка</string>
+    <string name="widget_locked_preview">Нотатки приховано (увімкнено блокування)</string>
+    <string name="widget_locked_short">Заблоковано</string>
+    <string name="widget_empty_preview">Активних нотаток поки що немає</string>
+
+    <!-- Export sheet -->
+    <string name="export_title">Експорт</string>
+    <string name="export_summary">%1$d нових, %2$d змінених</string>
+    <string name="export_summary_with_photos">%1$d нових, %2$d змінених, %3$s</string>
+    <string name="export_selected_summary">Вибрано: %1$s</string>
+    <string name="export_selected_summary_with_photos">Вибрано: %1$s, %2$s</string>
+    <string name="export_nothing">Поки нічого експортувати. Тут з\'являться нові та змінені нотатки.</string>
+    <string name="export_only_tag">Тільки %1$s (%2$d)</string>
+    <string name="export_all_new">Усі нові нотатки (%1$d)</string>
+    <string name="export_mode_label">Формат експорту</string>
+    <string name="export_mode_md_photos">.md + фото</string>
+    <string name="export_mode_zip">Єдиний .zip</string>
+    <string name="export_mode_md_only">Тільки .md</string>
+    <string name="export_mark_as_exported">Позначити як експортовані</string>
+    <string name="export_share">Поділитися</string>
+    <string name="export_copy">Копіювати .md у буфер</string>
+    <string name="export_copied">Експорт скопійовано у буфер</string>
+    <string name="export_failed">Не вдалося виконати експорт</string>
+    <string name="export_chooser_title">Поділитися експортом</string>
+    <string name="export_no_categories">(документів поки що немає)</string>
+    <string name="export_attachments_label">Вкладення</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_language">Мова застосунку</string>
+    <string name="language_system">Системна</string>
+    <string name="settings_theme">Тема оформлення</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="theme_amoled">AMOLED-чорна</string>
+    <string name="theme_sepia">Тепла / Сепія</string>
+    <string name="settings_appearance">Зовнішній вигляд</string>
+    <string name="settings_dyslexia_mode">Режим дислексії</string>
+    <string name="settings_dyslexia_hint">Шрифт Andika, збільшені інтервали, м\'який контраст і без курсиву.</string>
+    <string name="settings_font_scale">Розмір шрифту: %1$d%%</string>
+    <string name="settings_font_preview_sample">Приклад нотатки з #тегом і зручними інтервалами</string>
+    <string name="settings_bubble_density">Щільність бульбашок</string>
+    <string name="density_compact">Компактна</string>
+    <string name="density_normal">Звичайна</string>
+    <string name="density_spacious">Простора</string>
+    <string name="settings_reduce_motion">Зменшити анімації</string>
+    <string name="settings_reduce_motion_hint">Миттєві переходи екранів і прокрутка без анімацій.</string>
+    <string name="settings_ai_template">ШІ-пресет і шаблон експорту</string>
+    <string name="settings_ai_template_hint">Активний пресет: %1$s</string>
+    <string name="settings_ai_template_custom_hint">Активний пресет: %1$s (змінено)</string>
+    <string name="settings_privacy">Приватність і захист</string>
+    <string name="settings_app_lock">Замок на вхід (Біометрія / PIN)</string>
+    <string name="settings_app_lock_hint">Вимагає відбиток, обличчя або PIN пристрою та приховує вміст у «Недавніх».</string>
+    <string name="settings_lock_timeout">Таймаут автоблокування</string>
+    <string name="lock_timeout_immediate">Одразу</string>
+    <string name="lock_timeout_1m">1 хвилина</string>
+    <string name="lock_timeout_5m">5 хвилин</string>
+    <string name="lock_timeout_15m">15 хвилин</string>
+    <string name="lock_prompt_title">Розблокувати %1$s</string>
+    <string name="lock_prompt_subtitle">Підтвердіть особу для доступу до нотаток</string>
+    <string name="lock_setup_prompt_title">Увімкнути замок на вхід</string>
+    <string name="lock_disable_prompt_title">Підтвердіть вимкнення блокування</string>
+    <string name="lock_disable_prompt_subtitle">Підтвердіть біометрію або PIN пристрою, щоб вимкнути захист</string>
+    <string name="lock_setup_prompt_subtitle">Підтвердіть біометрію або PIN пристрою для увімкнення захисту</string>
+    <string name="lock_not_available">Спочатку налаштуйте блокування екрана (PIN, ключ або біометрію) у налаштуваннях пристрою.</string>
+    <string name="lock_screen_message">Нотатки заблоковано</string>
+    <string name="lock_screen_unlock">Розблокувати</string>
+    <string name="settings_icon_section">Іконка та назва</string>
+    <string name="settings_icon_hint">Оновлення іконки на робочому столі займає 1–3 секунди.</string>
+    <string name="settings_custom_title_label">Заголовок застосунку</string>
+    <string name="settings_custom_title_hint">Залиште порожнім, щоб показувати назву вибраної іконки.</string>
+    <string name="icon_label_slopnotes">SlopNotes</string>
+    <string name="icon_label_notes">Notes</string>
+    <string name="icon_label_inbox">Inbox</string>
+    <string name="icon_label_memo">Memo</string>
+    <string name="icon_label_log">Log</string>
+    <string name="icon_label_drafts">Drafts</string>
+    <string name="settings_backup_section">Локальний бекап</string>
+    <string name="settings_backup_hint">Зберігає всі нотатки, фото, експорти, чернетки й налаштування в один .zip-архів.</string>
+    <string name="settings_backup_create">Створити резервну копію (.zip)</string>
+    <string name="settings_backup_restore">Відновити з резервної копії</string>
+    <string name="backup_created">Резервну копію збережено</string>
+    <string name="backup_failed">Не вдалося створити резервну копію</string>
+    <string name="restore_confirm_title">Відновити з резервної копії?</string>
+    <string name="restore_confirm_message">Знайдено %1$d нотаток, %2$d фото, %3$d експортів і %4$d чернеток. Поточні дані буде повністю замінено.</string>
+    <string name="restore_confirm_button">Відновити</string>
+    <string name="restore_done">Дані відновлено з резервної копії</string>
+    <string name="restore_invalid">Некоректний або непідтримуваний файл резервної копії</string>
+    <string name="restore_failed">Не вдалося відновити резервну копію</string>
+
+    <!-- Onboarding & AI presets -->
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_step">Крок %1$d з %2$d</string>
+    <string name="onboarding_ai_title">Оберіть основний ШІ</string>
+    <string name="onboarding_ai_subtitle">Шаблон експорту підлаштується під формат роботи вашого асистента. Це завжди можна змінити в Налаштуваннях.</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_setup_title">Швидке налаштування</string>
+    <string name="onboarding_setup_subtitle">Налаштуйте комфортне читання та початкові категорії документів.</string>
+    <string name="onboarding_done">Готово</string>
+    <string name="ai_preset_gemini">Google Gemini</string>
+    <string name="ai_preset_gemini_desc">Блоки під Google Документи з дозволом створювати й доповнювати файли</string>
+    <string name="ai_preset_chatgpt">ChatGPT</string>
+    <string name="ai_preset_chatgpt_desc">Canvas для 1 документа або готові файли .md / .zip для кількох</string>
+    <string name="ai_preset_claude">Claude</string>
+    <string name="ai_preset_claude_desc">Окремий Artifact на кожен документ і зведена таблиця в чаті</string>
+    <string name="ai_preset_obsidian">Obsidian / Локальний MD</string>
+    <string name="ai_preset_obsidian_desc">YAML frontmatter, [[вікі-посилання]] та вставки ![[фото]]</string>
+    <string name="ai_preset_universal">Універсальний</string>
+    <string name="ai_preset_universal_desc">Чистий структурований Markdown для будь-якого ШІ-асистента</string>
+
+    <!-- Prompt template editor -->
+    <string name="template_editor_title">Шаблон експорту</string>
+    <string name="template_preset_label">ШІ-пресет</string>
+    <string name="export_lang_label">Мова шаблону експорту</string>
+    <string name="export_lang_follow_app">Як у застосунку</string>
+    <string name="export_lang_en">English</string>
+    <string name="export_lang_ru">Русский</string>
+    <string name="export_lang_uk">Українська</string>
+    <string name="export_lang_pl">Polski</string>
+    <string name="export_lang_es">Español</string>
+    <string name="export_lang_de">Deutsch</string>
+    <string name="export_lang_fr">Français</string>
+    <string name="export_lang_it">Italiano</string>
+    <string name="export_lang_pt">Português</string>
+    <string name="template_variables_label">Вставити змінну</string>
+    <string name="template_field_label">Шаблон промпту (.md)</string>
+    <string name="template_reset">Скинути на пресет</string>
+    <string name="template_save">Зберегти</string>
+    <string name="template_saved">Шаблон збережено</string>
+    <string name="template_reset_done">Шаблон скинуто на стандартний пресет</string>
+    <string name="template_overwrite_title">Замінити ваш шаблон?</string>
+    <string name="template_overwrite_message">Перемикання пресета перезапише відредагований вами текст шаблону.</string>
+    <string name="template_overwrite_confirm">Замінити</string>
+    <string name="settings_categories">Мої документи / категорії</string>
+    <string name="settings_categories_hint">Ці назви передаються ШІ у файлі експорту.</string>
+    <string name="category_hint">Нова категорія</string>
+    <string name="category_add">Додати</string>
+    <string name="category_remove">Видалити %1$s</string>
+    <string name="settings_alignment">Розташування повідомлень</string>
+    <string name="alignment_left">Ліворуч</string>
+    <string name="alignment_right">Праворуч</string>
+    <string name="settings_trash">Кошик та історія чернеток</string>
+    <string name="settings_trash_hint">Видалені нотатки (зберігаються 30 днів) і збережені чернетки.</string>
+    <string name="settings_danger_zone">Небезпечна зона</string>
+    <string name="settings_clear_all">Видалити всі нотатки й експорти</string>
+    <string name="clear_all_title">Видалити всі дані?</string>
+    <string name="clear_all_message">Усі нотатки, кошик, прикріплені фото, історію чернеток, а також історію та розділювачі експортів буде видалено назавжди. Тема, розташування повідомлень і категорії збережуться.</string>
+    <string name="clear_all_keyword">ПІДТВЕРДЖУЮ</string>
+    <string name="clear_all_keyword_hint">Введіть %1$s для підтвердження</string>
+    <string name="clear_all_confirm">Видалити все</string>
+    <string name="clear_all_done">Усі нотатки й експорти видалено</string>
+
+    <!-- Note categories dialog -->
+    <string name="categories_title">Категорії</string>
+    <string name="categories_empty">Категорій поки що немає. Додайте першу нижче.</string>
+
+    <!-- Trash & draft history -->
+    <string name="trash_title">Кошик і чернетки</string>
+    <string name="trash_tab_notes">Видалені нотатки</string>
+    <string name="trash_tab_drafts">Історія чернеток</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">Залишився %d дн.</item>
+        <item quantity="few">Залишилося %d дн.</item>
+        <item quantity="many">Залишилося %d дн.</item>
+        <item quantity="other">Залишилося %d дн.</item>
+    </plurals>
+    <string name="trash_restore">Відновити</string>
+    <string name="trash_delete_forever">Видалити назавжди</string>
+    <string name="trash_empty">Очистити кошик</string>
+    <string name="trash_empty_title">Очистити кошик?</string>
+    <string name="trash_empty_message">Усі видалені нотатки та прикріплені до них фото буде видалено назавжди.</string>
+    <string name="trash_clear_drafts">Очистити історію</string>
+    <string name="trash_clear_drafts_title">Очистити історію чернеток?</string>
+    <string name="trash_clear_drafts_message">Усі збережені чернетки буде видалено назавжди.</string>
+    <string name="trash_notes_empty">Кошик порожній. Видалені нотатки зберігаються тут 30 днів.</string>
+    <string name="trash_drafts_empty">Збережених чернеток поки що немає. Сюди потрапляють довгі чернетки під час очищення або перезапису.</string>
+    <string name="draft_insert">Вставити у поле вводу</string>
+    <string name="draft_reason_cleared">Очищено</string>
+    <string name="draft_reason_overwritten">Перезаписано</string>
+    <string name="draft_reason_edit_cancelled">Редагування скасовано</string>
+    <string name="draft_reason_manual">Збережено вручну</string>
+
+    <string-array name="default_categories">
+        <item>Проєкти</item>
+        <item>Ідеї</item>
+        <item>Завдання</item>
+        <item>Нотатки</item>
+    </string-array>
+
+    <!-- Export file templates (Ukrainian). -->
+    <string name="export_header_block"># ІНСТРУКЦІЯ ДЛЯ ШІ-ОБРОБНИКА НОТАТОК</string>
+    <string name="export_intro_block">Розбери потік моїх сирих нотаток нижче, згрупуй їх за змістом і розподіли по наявних документах або нових файлах.</string>
+    <string name="export_strict_rules_block">## СУВОРІ ПРАВИЛА (ДОТРИМУВАТИСЯ ТОЧНО)\n1. **Не переписуй суть і стиль автора.** Зберігай оригінальні формулювання, конкретні цифри, терміни, сумніви та деталі. Заборонено перетворювати нотатки на канцелярський текст або викидати дрібниці.\n2. **Редагуй лише структуру навколо нотаток:** групуй за змістом, додавай заголовки, списки й чеклисти, виправляй лише очевидні одруківки, об\'єднуй ланцюжки повідомлень за `reply_to`.\n3. **100% збереження записів.** Кожна нотатка з розділу «Нові нотатки» обов\'язково має потрапити до підсумкового результату.\n4. **Зв\'язки та оновлення:**\n   - Якщо `reply_to: #ID` вказує на нотатку з поточного блоку — об\'єднай їх в один цілісний запис.\n   - Якщо `reply_to: #ID` вказує на нотатку з блоку «Контекст (вивантажено раніше)» — НЕ створюй старий запис наново, оформи блок як **«Доповнення до існуючої теми»** з прив\'язкою до контексту.\n   - Якщо біля нотатки стоїть позначка `UPDATED` — явно зазнач, що ця редакція замінює попереднє формулювання.\n5. **Теги та нерозібране:** використовуй `#теги` як орієнтир для сортування, але пріоритет віддавай змісту. Усе, що не підходить до жодної теми, винось у блок **«Нерозібране (Inbox)»**.\n6. **Прикріплені зображення (`note_ID_N.jpg`):** уважно вивчи кожне прикладене фото, навіть якщо на ньому немає тексту (об\'єкт, схема, інтерфейс, референс, кадр), опиши важливий візуальний контекст поруч із нотаткою та збережи явну прив\'язку файлу у форматі нижче.</string>
+    <string name="export_categories_block">## МОЇ ПОТОЧНІ ДОКУМЕНТИ ТА КАТЕГОРІЇ\nЯкщо нотатка підходить сюди — оформлюй її як доповнення у відповідний документ. Якщо тема нова — запропонуй коротку назву нового документа.\nНотатка з позначкою `cat: ...` віднесена автором до цих документів/категорій — вважай це сильною підказкою.\n{{CATEGORIES_LIST}}</string>
+    <string name="export_format_gemini">## ФОРМАТ ВІДПОВІДІ (GOOGLE ДОКУМЕНТИ / GEMINI)\n- Оформи результат із чистою ієрархією заголовків (`#`, `##`, `###`), готовою для перенесення в Google Документи.\n- Якщо в тебе є доступ до інструментів Google Docs / Workspace — тобі явно дозволено самостійно створювати нові Google Документи або доповнювати наявні.\n- Для кожного блоку вкажи: **Документ:** `[Назва]` (`Доповнити існуючий` або `Створити новий`), чистий структурований вміст зі збереженим текстом автора та **Враховані ID:** `#...`.\n- Прив\'язку фото оформлюй як `[Вставити зображення: note_ID_N.jpg — короткий опис]`.</string>
+    <string name="export_format_chatgpt">## ФОРМАТ ВІДПОВІДІ (CHATGPT)\n- Якщо всі нотатки стосуються **1 документа** — виведи його в Canvas або єдиним структурованим Markdown-блоком.\n- Якщо нотатки розходяться на **2 і більше документів** — згенеруй готові завантажувані `.md`-файли (або єдиний `.zip`-архів) і виведи в чаті короткий зміст зі списком документів та **Враховані ID:** `#...`.\n- Прив\'язку фото оформлюй як `![короткий опис](note_ID_N.jpg)`.</string>
+    <string name="export_format_claude">## ФОРМАТ ВІДПОВІДІ (CLAUDE)\n- Створи **окремий Artifact** для кожного цільового документа (`Доповнити існуючий` або `Створити новий`) із чистим Markdown і збереженим стилем автора.\n- У самому чаті виведи компактну зведену таблицю: документ, дія (`Доповнити` / `Створити`) і **Враховані ID:** `#...`.\n- Прив\'язку фото оформлюй як `![короткий опис](note_ID_N.jpg)`.</string>
+    <string name="export_format_obsidian">## ФОРМАТ ВІДПОВІДІ (OBSIDIAN / ЛОКАЛЬНИЙ MARKDOWN)\n- Оформи кожен документ в окремому кодовому блоці Markdown із зазначенням імені файлу над блоком (наприклад, `Projects/Назва.md`).\n- Для нових файлів додай YAML frontmatter:\n```yaml\n---\ncreated: {{EXPORT_TIMESTAMP}}\ntags: [...]\n---\n```\n- Використовуй `[[Вікі-посилання]]` для зв\'язку тем і вказуй **Враховані ID:** `#...`.\n- Прикріплені фото вставляй у синтаксисі Obsidian: `![[note_ID_N.jpg]]` із коротким описом поруч.</string>
+    <string name="export_format_universal">## ФОРМАТ ВІДПОВІДІ\n- Розділи підсумковий результат за документами горизонтальною лінією `---`.\n- Для кожного блоку вкажи:\n  - **Документ:** `[Назва]` (`Доповнити існуючий` або `Створити новий`)\n  - **Вміст:** чистий структурований Markdown зі збереженим текстом автора.\n  - **Враховані ID:** `#...`\n- Прив\'язку фото оформлюй як `![короткий опис](note_ID_N.jpg)`.</string>
+    <string name="export_metadata_block">---\n## МЕТАДАНІ ВИВАНТАЖЕННЯ\n- **Експорт:** #{{EXPORT_NUMBER}}\n- **Дата:** {{EXPORT_TIMESTAMP}}\n- **Записів:** {{NOTES_COUNT}}</string>
+    <string name="export_context_template">---\n## КОНТЕКСТ (ВИВАНТАЖЕНО РАНІШЕ — НЕ СТВОРЮВАТИ ЗАНОВО, ВИКОРИСТОВУВАТИ ЛИШЕ ДЛЯ РОЗУМІННЯ ВІДПОВІДЕЙ)\n\n{{CONTEXT_NOTES}}</string>
+    <string name="export_notes_template">---\n## НОВІ НОТАТКИ ДЛЯ РОЗБОРУ\n\n{{NOTES_BODY}}</string>
+</resources>
