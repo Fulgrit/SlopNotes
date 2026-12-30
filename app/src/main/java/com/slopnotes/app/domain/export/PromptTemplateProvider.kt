@@ -18,6 +18,8 @@ data class PromptTemplateResources(
     val notesTemplate: String,
     val noCategories: String,
     val attachmentsLabel: String,
+    val voiceNoteLabel: String = "Voice note",
+    val videoLabel: String = "Video",
 )
 
 /**
@@ -67,6 +69,8 @@ object PromptTemplateProvider {
             notesTemplate = resources.notesTemplate,
             noCategories = resources.noCategories,
             attachmentsLabel = resources.attachmentsLabel,
+            voiceNoteLabel = resources.voiceNoteLabel,
+            videoLabel = resources.videoLabel,
             metadataFallbackTemplate = resources.metadataBlock,
         )
     }

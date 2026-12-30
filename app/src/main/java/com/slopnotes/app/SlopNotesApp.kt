@@ -10,7 +10,9 @@ import com.slopnotes.app.data.repository.NotesRepository
 import com.slopnotes.app.domain.backup.BackupManager
 import com.slopnotes.app.domain.export.ExportShareManager
 import com.slopnotes.app.domain.links.LinkTitleFetcher
+import com.slopnotes.app.domain.media.AudioPlayerController
 import com.slopnotes.app.domain.media.MediaStorageManager
+import com.slopnotes.app.domain.reminder.ReminderScheduler
 import com.slopnotes.app.domain.security.AppLockManager
 import com.slopnotes.app.domain.share.SharedPayload
 import com.slopnotes.app.widget.WidgetUpdater
@@ -28,6 +30,8 @@ class AppContainer(context: Context) {
 
     val database: SlopNotesDatabase = SlopNotesDatabase.create(appContext)
     val mediaStorageManager = MediaStorageManager(appContext)
+    val audioPlayerController = AudioPlayerController(appScope)
+    val reminderScheduler = ReminderScheduler(appContext)
     val exportShareManager = ExportShareManager(appContext)
     val linkTitleFetcher = LinkTitleFetcher(database.linkPreviewDao())
     val preferences = UserPreferences(
@@ -43,6 +47,7 @@ class AppContainer(context: Context) {
         mediaManager = mediaStorageManager,
         preferences = preferences,
         exportShareManager = exportShareManager,
+        reminderScheduler = reminderScheduler,
         onDataChanged = { WidgetUpdater.requestUpdate(appContext, appScope) },
     )
     val appLockManager = AppLockManager()
@@ -52,6 +57,7 @@ class AppContainer(context: Context) {
         preferences = preferences,
         mediaManager = mediaStorageManager,
         exportShareManager = exportShareManager,
+        reminderScheduler = reminderScheduler,
     )
 
     /** Inbound share payload from another app, consumed by FeedViewModel. */
@@ -65,6 +71,9 @@ class AppContainer(context: Context) {
 
     /** Set when launched from the Home Screen Widget's "Export" button. */
     val pendingOpenExport = MutableStateFlow(false)
+
+    /** Set when launched from a reminder notification or ChecklistWidget header to scroll to a note. */
+    val pendingScrollNoteId = MutableStateFlow<Long?>(null)
 }
 
 class SlopNotesApp : Application() {
@@ -74,6 +83,7 @@ class SlopNotesApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.reminderScheduler.ensureChannel()
         container.appScope.launch {
             container.repository.purgeExpiredTrash()
         }

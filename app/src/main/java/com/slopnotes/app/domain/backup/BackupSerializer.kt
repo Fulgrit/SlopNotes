@@ -1,6 +1,7 @@
 package com.slopnotes.app.domain.backup
 
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.DraftSnapshotEntity
 import com.slopnotes.app.data.db.ExportEntity
 import com.slopnotes.app.data.db.LinkPreviewEntity
@@ -13,6 +14,7 @@ import com.slopnotes.app.data.prefs.BubbleDensity
 import com.slopnotes.app.data.prefs.ExportPromptLanguage
 import com.slopnotes.app.data.prefs.ThemeMode
 import com.slopnotes.app.data.prefs.UserPreferences
+import com.slopnotes.app.domain.media.MediaStorageManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -44,10 +46,11 @@ data class BackupData(
  */
 object BackupSerializer {
     const val FORMAT_VERSION = 1
-    const val DB_SCHEMA_VERSION = 4
+    const val DB_SCHEMA_VERSION = 5
     const val MANIFEST_ENTRY = "backup_manifest.json"
     const val DATA_ENTRY = "data.json"
     const val MEDIA_PREFIX = "media/"
+    const val ATTACHMENTS_PREFIX = "attachments/"
 
     private val FILE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")
 
@@ -112,6 +115,8 @@ object BackupSerializer {
                     put("exportId", n.exportId ?: JSONObject.NULL)
                     put("exportedHash", n.exportedHash ?: JSONObject.NULL)
                     put("categories", n.categories)
+                    put("reminderAt", n.reminderAt ?: JSONObject.NULL)
+                    put("reminderDismissed", n.reminderDismissed)
                 })
             }
         })
@@ -126,6 +131,11 @@ object BackupSerializer {
                     put("height", a.height)
                     put("sortOrder", a.sortOrder)
                     put("createdAt", a.createdAt)
+                    put("type", a.type.name)
+                    put("displayName", a.displayName)
+                    put("fileSizeBytes", a.fileSizeBytes)
+                    put("durationMs", a.durationMs)
+                    put("thumbnailPath", a.thumbnailPath ?: JSONObject.NULL)
                 })
             }
         })
@@ -192,6 +202,8 @@ object BackupSerializer {
                 exportId = o.optNullableLong("exportId"),
                 exportedHash = o.optNullableString("exportedHash"),
                 categories = o.optString("categories", ""),
+                reminderAt = o.optNullableLong("reminderAt"),
+                reminderDismissed = o.optBoolean("reminderDismissed", false),
             )
         }
         val attachments = root.optJSONArray("attachments").mapObjects { o ->
@@ -204,6 +216,11 @@ object BackupSerializer {
                 height = o.optInt("height", 0),
                 sortOrder = o.optInt("sortOrder", 0),
                 createdAt = o.getLong("createdAt"),
+                type = enumOrDefault(o.optString("type"), AttachmentType.IMAGE),
+                displayName = o.optString("displayName", ""),
+                fileSizeBytes = o.optLong("fileSizeBytes", 0L),
+                durationMs = o.optLong("durationMs", 0L),
+                thumbnailPath = o.optNullableString("thumbnailPath"),
             )
         }
         val exports = root.optJSONArray("exports").mapObjects { o ->
@@ -298,13 +315,20 @@ object BackupSerializer {
     }
 
     fun isSafeMediaEntry(entryName: String): Boolean {
-        if (!entryName.startsWith(MEDIA_PREFIX)) return false
-        val fileName = entryName.removePrefix(MEDIA_PREFIX)
-        return fileName.isNotBlank() &&
-            !fileName.contains('/') &&
-            !fileName.contains('\\') &&
-            !fileName.contains("..") &&
-            !fileName.contains(':')
+        if (entryName.contains('\\') || entryName.contains("..") || entryName.contains(':')) return false
+        if (entryName.startsWith(MEDIA_PREFIX)) {
+            val fileName = entryName.removePrefix(MEDIA_PREFIX)
+            return fileName.isNotBlank() && !fileName.contains('/') && fileName != "."
+        }
+        if (entryName.startsWith(ATTACHMENTS_PREFIX)) {
+            val parts = entryName.removePrefix(ATTACHMENTS_PREFIX).split('/')
+            if (parts.size != 2) return false
+            val (subdir, fileName) = parts
+            return subdir in MediaStorageManager.ATTACHMENT_SUBDIRS &&
+                fileName.isNotBlank() &&
+                fileName != "."
+        }
+        return false
     }
 
     private inline fun <T> JSONArray?.mapObjects(transform: (JSONObject) -> T): List<T> {

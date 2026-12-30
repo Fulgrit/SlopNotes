@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.slopnotes.app.R
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.CategoryCodec
 import com.slopnotes.app.data.db.DraftSnapshotReason
 import com.slopnotes.app.data.db.ExportEntity
@@ -80,8 +81,10 @@ data class FeedUiState(
     val items: List<FeedItem> = emptyList(),
     val hasAnyNotes: Boolean = false,
     val unexportedCount: Int = 0,
+    val activeReminderCount: Int = 0,
     val tagFilter: String? = null,
     val onlyUnexported: Boolean = false,
+    val onlyReminders: Boolean = false,
     val searchActive: Boolean = false,
     val searchQuery: String = "",
     /** Known tags sorted by usage frequency (desc). */
@@ -92,6 +95,7 @@ data class FeedUiState(
     val selectedPhotoCount: Int = 0,
     val replyTarget: NoteEntity? = null,
     val isEditing: Boolean = false,
+    val pendingReminderAt: Long? = null,
     val exportAll: ExportCounts = ExportCounts(0, 0, 0),
     /** Counts restricted to [tagFilter]; null when no filter is active. */
     val exportTagged: ExportCounts? = null,
@@ -111,6 +115,7 @@ enum class ExportAction { SHARE, COPY }
 private data class FilterState(
     val tagFilter: String? = null,
     val onlyUnexported: Boolean = false,
+    val onlyReminders: Boolean = false,
     val searchActive: Boolean = false,
     val searchQuery: String = "",
 )
@@ -119,6 +124,7 @@ private data class ComposerState(
     val replyToId: Long? = null,
     val editingId: Long? = null,
     val selectedIds: Set<Long> = emptySet(),
+    val pendingReminderAt: Long? = null,
 )
 
 @OptIn(FlowPreview::class)
@@ -317,6 +323,42 @@ class FeedViewModel(
     }
 
     fun addPhotos(uris: List<Uri>) {
+        addAttachments(uris, forceType = AttachmentType.IMAGE)
+    }
+
+    fun addVideos(uris: List<Uri>) {
+        addAttachments(uris, forceType = AttachmentType.VIDEO)
+    }
+
+    fun addFiles(uris: List<Uri>) {
+        addAttachments(uris, forceType = null)
+    }
+
+    fun addVoiceRecording(media: StoredMedia) {
+        val remaining = (MediaStorageManager.MAX_ATTACHMENTS_PER_NOTE - pendingAttachments.size).coerceAtLeast(0)
+        if (remaining <= 0) {
+            viewModelScope.launch {
+                mediaManager.deletePendingFiles(listOf(media))
+                _events.send(
+                    FeedEvent.Message(
+                        R.string.photo_limit_reached,
+                        MediaStorageManager.MAX_ATTACHMENTS_PER_NOTE,
+                    ),
+                )
+            }
+            return
+        }
+        val item = media.toPending()
+        val isQuickVoiceSend = composerState.value.editingId == null &&
+            input.text.isBlank() &&
+            pendingAttachments.isEmpty()
+        pendingAttachments = pendingAttachments + item
+        if (isQuickVoiceSend) {
+            send()
+        }
+    }
+
+    private fun addAttachments(uris: List<Uri>, forceType: AttachmentType?, hintMimeType: String? = null) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             val remaining = (MediaStorageManager.MAX_ATTACHMENTS_PER_NOTE - pendingAttachments.size).coerceAtLeast(0)
@@ -330,15 +372,14 @@ class FeedViewModel(
             }
             val toImport = uris.take(remaining)
             val imported = toImport.mapNotNull { uri ->
-                mediaManager.importImage(uri)?.let { stored ->
-                    PendingAttachment(
-                        existingId = null,
-                        localPath = stored.localPath,
-                        mimeType = stored.mimeType,
-                        width = stored.width,
-                        height = stored.height,
-                    )
+                val stored = when (forceType) {
+                    AttachmentType.IMAGE -> mediaManager.importImage(uri)
+                    AttachmentType.VIDEO -> mediaManager.importVideo(uri)
+                    AttachmentType.AUDIO -> mediaManager.importAudio(uri)
+                    AttachmentType.FILE -> mediaManager.importFile(uri)
+                    null -> mediaManager.importByUri(uri, hintMimeType)
                 }
+                stored?.toPending()
             }
             if (imported.isNotEmpty()) {
                 pendingAttachments = pendingAttachments + imported
@@ -346,10 +387,35 @@ class FeedViewModel(
         }
     }
 
+    private fun StoredMedia.toPending(): PendingAttachment = PendingAttachment(
+        existingId = null,
+        localPath = localPath,
+        mimeType = mimeType,
+        width = width,
+        height = height,
+        type = type,
+        displayName = displayName,
+        fileSizeBytes = fileSizeBytes,
+        durationMs = durationMs,
+        thumbnailPath = thumbnailPath,
+    )
+
+    private fun PendingAttachment.toStoredMedia(): StoredMedia = StoredMedia(
+        localPath = localPath,
+        mimeType = mimeType,
+        width = width,
+        height = height,
+        type = type,
+        displayName = displayName,
+        fileSizeBytes = fileSizeBytes,
+        durationMs = durationMs,
+        thumbnailPath = thumbnailPath,
+    )
+
     fun removePendingAttachment(item: PendingAttachment) {
         pendingAttachments = pendingAttachments.filterNot { it.localPath == item.localPath }
         if (item.existingId == null) {
-            viewModelScope.launch { mediaManager.deleteFile(item.localPath) }
+            viewModelScope.launch { mediaManager.deletePendingFiles(listOf(item.toStoredMedia())) }
         }
     }
 
@@ -364,15 +430,21 @@ class FeedViewModel(
                 val keepIds = attachmentsSnapshot.mapNotNull { it.existingId }
                 val added = attachmentsSnapshot
                     .filter { it.existingId == null }
-                    .map { StoredMedia(it.localPath, it.mimeType, it.width, it.height) }
+                    .map { it.toStoredMedia() }
                 repository.editNote(editId, text, keepIds, added)
                 composerState.value = composerState.value.copy(editingId = null)
                 editingOriginalText = null
                 restoreDraft()
             } else {
-                val media = attachmentsSnapshot.map { StoredMedia(it.localPath, it.mimeType, it.width, it.height) }
-                val id = repository.addNote(text, composerState.value.replyToId, media)
-                composerState.value = composerState.value.copy(replyToId = null)
+                val media = attachmentsSnapshot.map { it.toStoredMedia() }
+                val reminderAt = composerState.value.pendingReminderAt
+                val id = repository.addNote(
+                    text = text,
+                    replyToId = composerState.value.replyToId,
+                    attachments = media,
+                    reminderAt = reminderAt,
+                )
+                composerState.value = composerState.value.copy(replyToId = null, pendingReminderAt = null)
                 input = TextFieldValue()
                 pendingAttachments = emptyList()
                 peakDraftText = ""
@@ -408,8 +480,8 @@ class FeedViewModel(
             }
             setPeakDraftFrom(input.text)
         }
-        if (payload.imageUris.isNotEmpty()) {
-            addPhotos(payload.imageUris)
+        if (payload.mediaUris.isNotEmpty()) {
+            addAttachments(payload.mediaUris, forceType = null, hintMimeType = payload.mimeType)
         }
     }
 
@@ -454,7 +526,7 @@ class FeedViewModel(
             if (unsaved.isNotEmpty()) viewModelScope.launch { mediaManager.deleteFiles(unsaved) }
         }
         editingOriginalText = note.text
-        composerState.value = composerState.value.copy(replyToId = null, editingId = note.id)
+        composerState.value = composerState.value.copy(replyToId = null, editingId = note.id, pendingReminderAt = null)
         input = TextFieldValue(note.text, TextRange(note.text.length))
         pendingAttachments = latestAttachmentsByNote.value[note.id].orEmpty().map { att ->
             PendingAttachment(
@@ -463,6 +535,11 @@ class FeedViewModel(
                 mimeType = att.mimeType,
                 width = att.width,
                 height = att.height,
+                type = att.type,
+                displayName = att.displayName,
+                fileSizeBytes = att.fileSizeBytes,
+                durationMs = att.durationMs,
+                thumbnailPath = att.thumbnailPath,
             )
         }
     }
@@ -476,11 +553,19 @@ class FeedViewModel(
                 repository.saveDraftSnapshot(editedText, DraftSnapshotReason.EDIT_CANCELLED)
             }
         }
-        val unsaved = pendingAttachments.filter { it.existingId == null }.map { it.localPath }
-        if (unsaved.isNotEmpty()) viewModelScope.launch { mediaManager.deleteFiles(unsaved) }
+        val unsaved = pendingAttachments.filter { it.existingId == null }.map { it.toStoredMedia() }
+        if (unsaved.isNotEmpty()) viewModelScope.launch { mediaManager.deletePendingFiles(unsaved) }
         editingOriginalText = null
         composerState.value = composerState.value.copy(editingId = null)
         restoreDraft()
+    }
+
+    fun setPendingReminder(reminderAt: Long?) {
+        composerState.value = composerState.value.copy(pendingReminderAt = reminderAt)
+    }
+
+    fun setNoteReminder(noteId: Long, reminderAt: Long?) {
+        viewModelScope.launch { repository.setReminder(noteId, reminderAt) }
     }
 
     fun setNoteCategories(note: NoteEntity, categories: List<String>) {
@@ -550,6 +635,20 @@ class FeedViewModel(
     fun toggleOnlyUnexported() {
         val current = filterState.value
         filterState.value = current.copy(onlyUnexported = !current.onlyUnexported)
+    }
+
+    fun toggleOnlyReminders() {
+        val current = filterState.value
+        filterState.value = current.copy(onlyReminders = !current.onlyReminders)
+    }
+
+    fun clearFiltersForScroll() {
+        filterState.value = filterState.value.copy(
+            tagFilter = null,
+            onlyUnexported = false,
+            onlyReminders = false,
+            searchQuery = "",
+        )
     }
 
     fun openSearch() {
@@ -678,16 +777,22 @@ class FeedViewModel(
     ): FeedUiState {
         val byId = notes.associateBy { it.id }
         val query = filters.searchQuery.trim()
-        val anyFilterActive = filters.tagFilter != null || filters.onlyUnexported || query.isNotEmpty()
+        val anyFilterActive = filters.tagFilter != null ||
+            filters.onlyUnexported ||
+            filters.onlyReminders ||
+            query.isNotEmpty()
+
+        val activeReminderCount = notes.count { it.reminderAt != null && !it.reminderDismissed }
 
         val visible = notes.filter { note ->
             val matchesTag = filters.tagFilter == null || filters.tagFilter in TagParser.extractTags(note.text)
             val matchesUnexported = !filters.onlyUnexported ||
                 note.status == NoteStatus.NEW || note.status == NoteStatus.MODIFIED
+            val matchesReminder = !filters.onlyReminders || (note.reminderAt != null && !note.reminderDismissed)
             val matchesSearch = query.isEmpty() ||
                 note.text.contains(query, ignoreCase = true) ||
                 note.categoryList.any { it.contains(query, ignoreCase = true) }
-            matchesTag && matchesUnexported && matchesSearch
+            matchesTag && matchesUnexported && matchesReminder && matchesSearch
         }
 
         val tagCounts = notes
@@ -733,8 +838,10 @@ class FeedViewModel(
             items = items,
             hasAnyNotes = notes.isNotEmpty(),
             unexportedCount = all.size,
+            activeReminderCount = activeReminderCount,
             tagFilter = filters.tagFilter,
             onlyUnexported = filters.onlyUnexported,
+            onlyReminders = filters.onlyReminders,
             searchActive = filters.searchActive,
             searchQuery = filters.searchQuery,
             tagCounts = tagCounts,
@@ -744,6 +851,7 @@ class FeedViewModel(
             selectedPhotoCount = selectedPhotoCount,
             replyTarget = composer.replyToId?.let(byId::get),
             isEditing = composer.editingId != null,
+            pendingReminderAt = composer.pendingReminderAt,
             exportAll = all.toCounts(notes, attachmentsByNote),
             exportTagged = tagged?.toCounts(notes, attachmentsByNote),
             latestExportId = latestExport?.id,

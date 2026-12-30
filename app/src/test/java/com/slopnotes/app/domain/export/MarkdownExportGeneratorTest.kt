@@ -1,6 +1,7 @@
 package com.slopnotes.app.domain.export
 
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.CategoryCodec
 import com.slopnotes.app.data.db.NoteEntity
 import com.slopnotes.app.data.db.NoteStatus
@@ -404,6 +405,66 @@ class MarkdownExportGeneratorTest {
         assertEquals(listOf(2L), result.notes.map { it.id })
         assertEquals(listOf(1L), result.contextNotes.map { it.id })
         assertFalse(result.markdown.contains("Unselected"))
+    }
+
+    @Test
+    fun `non-image attachments are formatted clearly and packaged in export`() {
+        val n = note(10, text = "Meeting materials")
+        val audio = AttachmentEntity(
+            id = 1,
+            noteId = 10,
+            localPath = "attachments/audio/voice_1.m4a",
+            mimeType = "audio/mp4",
+            width = 0,
+            height = 0,
+            sortOrder = 0,
+            createdAt = base,
+            type = AttachmentType.AUDIO,
+            displayName = "voice_1.m4a",
+            fileSizeBytes = 200_000L,
+            durationMs = 42_000L,
+        )
+        val video = AttachmentEntity(
+            id = 2,
+            noteId = 10,
+            localPath = "attachments/video/clip.mp4",
+            mimeType = "video/mp4",
+            width = 1280,
+            height = 720,
+            sortOrder = 1,
+            createdAt = base,
+            type = AttachmentType.VIDEO,
+            displayName = "clip.mp4",
+            fileSizeBytes = 3_000_000L,
+            durationMs = 15_000L,
+        )
+        val pdf = AttachmentEntity(
+            id = 3,
+            noteId = 10,
+            localPath = "attachments/files/file_3.pdf",
+            mimeType = "application/pdf",
+            width = 0,
+            height = 0,
+            sortOrder = 2,
+            createdAt = base,
+            type = AttachmentType.FILE,
+            displayName = "report.pdf",
+            fileSizeBytes = 1_500_000L,
+        )
+        val result = MarkdownExportGenerator.generate(
+            allNotes = listOf(n),
+            tagFilter = null,
+            exportNumber = 1,
+            exportTimeMillis = base,
+            categories = emptyList(),
+            strings = strings,
+            zone = zone,
+            attachmentsByNote = mapOf(10L to listOf(audio, video, pdf)),
+        )
+        assertTrue(result.markdown.contains("🎙 Voice note (0:42) — voice_1.m4a"))
+        assertTrue(result.markdown.contains("🎬 Video (0:15) — clip.mp4"))
+        assertTrue(result.markdown.contains("📎 report.pdf (1.4 MB)"))
+        assertEquals(3, result.attachments.size)
     }
 
     @Test

@@ -18,6 +18,7 @@ import com.slopnotes.app.domain.export.MarkdownExportGenerator
 import com.slopnotes.app.domain.export.NoteContentHash
 import com.slopnotes.app.domain.media.MediaStorageManager
 import com.slopnotes.app.domain.media.StoredMedia
+import com.slopnotes.app.domain.reminder.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -39,6 +40,7 @@ class NotesRepository(
     private val mediaManager: MediaStorageManager,
     private val preferences: UserPreferences? = null,
     private val exportShareManager: ExportShareManager? = null,
+    private val reminderScheduler: ReminderScheduler? = null,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onDataChanged: () -> Unit = {},
 ) {
@@ -59,6 +61,7 @@ class NotesRepository(
         replyToId: Long?,
         attachments: List<StoredMedia> = emptyList(),
         categories: List<String> = emptyList(),
+        reminderAt: Long? = null,
     ): Long {
         val now = clock()
         val encodedCategories = if (categories.isEmpty()) "" else CategoryCodec.encode(categories)
@@ -70,6 +73,8 @@ class NotesRepository(
                     createdAt = now,
                     updatedAt = now,
                     categories = encodedCategories,
+                    reminderAt = reminderAt,
+                    reminderDismissed = false,
                 ),
             )
             if (attachments.isNotEmpty()) {
@@ -82,11 +87,19 @@ class NotesRepository(
                         height = media.height,
                         sortOrder = index,
                         createdAt = now,
+                        type = media.type,
+                        displayName = media.displayName,
+                        fileSizeBytes = media.fileSizeBytes,
+                        durationMs = media.durationMs,
+                        thumbnailPath = media.thumbnailPath,
                     )
                 }
                 attachmentDao.insertAll(entities)
             }
             noteId
+        }
+        if (reminderAt != null) {
+            reminderScheduler?.schedule(insertedId, reminderAt)
         }
         onDataChanged()
         return insertedId
@@ -103,7 +116,7 @@ class NotesRepository(
         keepAttachmentIds: List<Long>? = null,
         newAttachments: List<StoredMedia> = emptyList(),
     ) {
-        val removedPaths = mutableListOf<String>()
+        val removedAttachments = mutableListOf<AttachmentEntity>()
         db.withTransaction {
             val note = noteDao.getById(id) ?: return@withTransaction
             val now = clock()
@@ -117,7 +130,7 @@ class NotesRepository(
                 val toDelete = existing.filter { it.id !in keepSet }
                 if (toDelete.isNotEmpty()) {
                     attachmentsChanged = true
-                    removedPaths += toDelete.map { it.localPath }
+                    removedAttachments += toDelete
                     attachmentDao.deleteByIds(toDelete.map { it.id })
                 }
                 val kept = existing.filter { it.id in keepSet }
@@ -139,6 +152,11 @@ class NotesRepository(
                             height = media.height,
                             sortOrder = startOrder + idx,
                             createdAt = now,
+                            type = media.type,
+                            displayName = media.displayName,
+                            fileSizeBytes = media.fileSizeBytes,
+                            durationMs = media.durationMs,
+                            thumbnailPath = media.thumbnailPath,
                         )
                     }
                     attachmentDao.insertAll(entities)
@@ -154,8 +172,8 @@ class NotesRepository(
                 noteDao.update(note.copy(text = trimmed, status = newStatus, updatedAt = now))
             }
         }
-        if (removedPaths.isNotEmpty()) {
-            mediaManager.deleteFiles(removedPaths)
+        if (removedAttachments.isNotEmpty()) {
+            mediaManager.deleteAttachmentFiles(removedAttachments)
         }
         onDataChanged()
     }
@@ -234,15 +252,37 @@ class NotesRepository(
         if (changed) onDataChanged()
     }
 
+    suspend fun setReminder(id: Long, reminderAt: Long?) {
+        noteDao.setReminder(id, reminderAt, dismissed = false)
+        if (reminderAt != null) {
+            reminderScheduler?.schedule(id, reminderAt)
+        } else {
+            reminderScheduler?.cancel(id)
+        }
+    }
+
+    suspend fun dismissReminder(id: Long) {
+        noteDao.setReminder(id, reminderAt = null, dismissed = true)
+        reminderScheduler?.cancel(id)
+    }
+
+    suspend fun snoozeReminder(id: Long, newTriggerAt: Long) {
+        noteDao.setReminder(id, reminderAt = newTriggerAt, dismissed = false)
+        reminderScheduler?.cancel(id)
+        reminderScheduler?.schedule(id, newTriggerAt)
+    }
+
     /** Soft-deletes a note (moves to Trash and unpins). */
     suspend fun softDeleteNote(id: Long) {
         noteDao.softDelete(id, clock())
+        reminderScheduler?.cancel(id)
         onDataChanged()
     }
 
     suspend fun softDeleteNotes(ids: List<Long>) {
         if (ids.isNotEmpty()) {
             noteDao.softDeleteByIds(ids, clock())
+            ids.forEach { reminderScheduler?.cancel(it) }
             onDataChanged()
         }
     }
@@ -250,50 +290,56 @@ class NotesRepository(
     suspend fun restoreNotes(ids: List<Long>) {
         if (ids.isNotEmpty()) {
             noteDao.restoreByIds(ids)
+            val restored = noteDao.getByIds(ids)
+            reminderScheduler?.rescheduleAll(restored, clock())
             onDataChanged()
         }
     }
 
     suspend fun restoreNote(id: Long) {
         noteDao.restore(id)
+        noteDao.getById(id)?.let { reminderScheduler?.rescheduleAll(listOf(it), clock()) }
         onDataChanged()
     }
 
     suspend fun permanentlyDeleteNote(id: Long) {
-        val paths = db.withTransaction {
-            val attPaths = attachmentDao.getForNote(id).map { it.localPath }
+        val attachments = db.withTransaction {
+            val atts = attachmentDao.getForNote(id)
             noteDao.deleteById(id)
-            attPaths
+            atts
         }
-        mediaManager.deleteFiles(paths)
+        reminderScheduler?.cancel(id)
+        mediaManager.deleteAttachmentFiles(attachments)
         onDataChanged()
     }
 
     suspend fun emptyTrash() {
-        val paths = db.withTransaction {
+        val (deletedIds, attachments) = db.withTransaction {
             val deleted = noteDao.getDeleted()
-            if (deleted.isEmpty()) return@withTransaction emptyList()
+            if (deleted.isEmpty()) return@withTransaction emptyList<Long>() to emptyList()
             val ids = deleted.map { it.id }
-            val attPaths = attachmentDao.getForNotes(ids).map { it.localPath }
+            val atts = attachmentDao.getForNotes(ids)
             noteDao.deleteByIds(ids)
-            attPaths
+            ids to atts
         }
-        mediaManager.deleteFiles(paths)
+        deletedIds.forEach { reminderScheduler?.cancel(it) }
+        mediaManager.deleteAttachmentFiles(attachments)
         onDataChanged()
     }
 
     suspend fun purgeExpiredTrash(retentionDays: Int = TRASH_RETENTION_DAYS) {
         val cutoff = clock() - TimeUnit.DAYS.toMillis(retentionDays.toLong())
-        val paths = db.withTransaction {
+        val (expiredIds, attachments) = db.withTransaction {
             val expired = noteDao.getDeletedBefore(cutoff)
-            if (expired.isEmpty()) return@withTransaction emptyList()
+            if (expired.isEmpty()) return@withTransaction emptyList<Long>() to emptyList()
             val ids = expired.map { it.id }
-            val attPaths = attachmentDao.getForNotes(ids).map { it.localPath }
+            val atts = attachmentDao.getForNotes(ids)
             noteDao.deleteByIds(ids)
-            attPaths
+            ids to atts
         }
-        mediaManager.deleteFiles(paths)
-        if (paths.isNotEmpty()) onDataChanged()
+        expiredIds.forEach { reminderScheduler?.cancel(it) }
+        mediaManager.deleteAttachmentFiles(attachments)
+        if (attachments.isNotEmpty() || expiredIds.isNotEmpty()) onDataChanged()
     }
 
     suspend fun saveDraftSnapshot(text: String, reason: String) {
@@ -413,6 +459,8 @@ class NotesRepository(
      * User settings (theme, alignment, categories) are preserved.
      */
     suspend fun clearAllData() {
+        val allIds = db.noteDao().getAll().map { it.id }
+        allIds.forEach { reminderScheduler?.cancel(it) }
         db.withTransaction {
             attachmentDao.deleteAll()
             noteDao.deleteAll()

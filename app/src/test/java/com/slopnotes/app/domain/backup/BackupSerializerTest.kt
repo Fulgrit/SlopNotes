@@ -1,6 +1,7 @@
 package com.slopnotes.app.domain.backup
 
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.CategoryCodec
 import com.slopnotes.app.data.db.DraftSnapshotEntity
 import com.slopnotes.app.data.db.DraftSnapshotReason
@@ -170,7 +171,7 @@ class BackupSerializerTest {
             "{}",
             """{"formatVersion": 99, "dbSchemaVersion": 4, "createdAt": 1000, "notesCount": 0, "attachmentsCount": 0, "exportsCount": 0, "draftsCount": 0}""",
             """{"formatVersion": 0, "dbSchemaVersion": 4, "createdAt": 1000, "notesCount": 0, "attachmentsCount": 0, "exportsCount": 0, "draftsCount": 0}""",
-            """{"formatVersion": 1, "dbSchemaVersion": 5, "createdAt": 1000, "notesCount": 0, "attachmentsCount": 0, "exportsCount": 0, "draftsCount": 0}""",
+            """{"formatVersion": 1, "dbSchemaVersion": 6, "createdAt": 1000, "notesCount": 0, "attachmentsCount": 0, "exportsCount": 0, "draftsCount": 0}""",
             """{"formatVersion": 1, "dbSchemaVersion": 4, "createdAt": 1000, "notesCount": -1, "attachmentsCount": 0, "exportsCount": 0, "draftsCount": 0}""",
         )
         for (raw in invalidManifests) {
@@ -184,6 +185,124 @@ class BackupSerializerTest {
     fun `backupFileName formats timestamp cleanly`() {
         val ts = Instant.parse("2026-12-13T09:05:00Z").toEpochMilli()
         assertEquals("SlopNotes_backup_2026-12-13_0905.zip", BackupSerializer.backupFileName(ts, ZoneOffset.UTC))
+    }
+
+    @Test
+    fun `v1_0_0 schema 4 backup decodes cleanly with v5 defaults`() {
+        val v4Manifest = """
+            {"formatVersion": 1, "dbSchemaVersion": 4, "createdAt": 1765600000000, "notesCount": 1, "attachmentsCount": 1, "exportsCount": 0, "draftsCount": 0}
+        """.trimIndent()
+        val manifest = BackupSerializer.decodeManifest(v4Manifest)
+        assertEquals(4, manifest.dbSchemaVersion)
+
+        val v4Data = """
+            {
+              "notes": [
+                {
+                  "id": 1,
+                  "text": "Old note",
+                  "replyToId": null,
+                  "status": "NEW",
+                  "isPinned": false,
+                  "createdAt": 1000,
+                  "updatedAt": 1000,
+                  "deletedAt": null,
+                  "exportId": null,
+                  "exportedHash": null,
+                  "categories": ""
+                }
+              ],
+              "attachments": [
+                {
+                  "id": 10,
+                  "noteId": 1,
+                  "localPath": "media/att_old.jpg",
+                  "mimeType": "image/jpeg",
+                  "width": 800,
+                  "height": 600,
+                  "sortOrder": 0,
+                  "createdAt": 1000
+                }
+              ],
+              "exports": [],
+              "draft_snapshots": [],
+              "link_previews": [],
+              "preferences": { "themeMode": "LIGHT" }
+            }
+        """.trimIndent()
+
+        val decoded = BackupSerializer.decodeData(v4Data)
+        assertEquals(1, decoded.notes.size)
+        assertEquals(null, decoded.notes.first().reminderAt)
+        assertFalse(decoded.notes.first().reminderDismissed)
+        val att = decoded.attachments.first()
+        assertEquals(AttachmentType.IMAGE, att.type)
+        assertEquals("", att.displayName)
+        assertEquals(0L, att.fileSizeBytes)
+        assertEquals(0L, att.durationMs)
+        assertEquals(null, att.thumbnailPath)
+    }
+
+    @Test
+    fun `v5 backup round-trip preserves universal attachments and reminders and validates paths`() {
+        val data = BackupData(
+            notes = listOf(
+                NoteEntity(
+                    id = 1L,
+                    text = "With reminder",
+                    createdAt = 1000L,
+                    updatedAt = 2000L,
+                    reminderAt = 9_999_999L,
+                    reminderDismissed = false,
+                ),
+            ),
+            attachments = listOf(
+                AttachmentEntity(
+                    id = 1L,
+                    noteId = 1L,
+                    localPath = "attachments/audio/voice_1.m4a",
+                    mimeType = "audio/mp4",
+                    width = 0,
+                    height = 0,
+                    sortOrder = 0,
+                    createdAt = 1000L,
+                    type = AttachmentType.AUDIO,
+                    displayName = "voice_1.m4a",
+                    fileSizeBytes = 12345L,
+                    durationMs = 42_000L,
+                    thumbnailPath = null,
+                ),
+                AttachmentEntity(
+                    id = 2L,
+                    noteId = 1L,
+                    localPath = "attachments/video/vid_1.mp4",
+                    mimeType = "video/mp4",
+                    width = 1920,
+                    height = 1080,
+                    sortOrder = 1,
+                    createdAt = 1000L,
+                    type = AttachmentType.VIDEO,
+                    displayName = "clip.mp4",
+                    fileSizeBytes = 5_000_000L,
+                    durationMs = 15_000L,
+                    thumbnailPath = "attachments/thumbs/thumb_1.jpg",
+                ),
+            ),
+            exports = emptyList(),
+            draftSnapshots = emptyList(),
+            linkPreviews = emptyList(),
+            preferences = BackupPreferences(),
+        )
+        val decoded = BackupSerializer.decodeData(BackupSerializer.encodeData(data))
+        assertEquals(data, decoded)
+
+        assertTrue(BackupSerializer.isSafeMediaEntry("attachments/audio/voice_1.m4a"))
+        assertTrue(BackupSerializer.isSafeMediaEntry("attachments/video/vid_1.mp4"))
+        assertTrue(BackupSerializer.isSafeMediaEntry("attachments/files/doc.pdf"))
+        assertTrue(BackupSerializer.isSafeMediaEntry("attachments/thumbs/thumb_1.jpg"))
+        assertFalse(BackupSerializer.isSafeMediaEntry("attachments/unknown/x.bin"))
+        assertFalse(BackupSerializer.isSafeMediaEntry("attachments/audio/sub/x.m4a"))
+        assertFalse(BackupSerializer.isSafeMediaEntry("attachments/../evil.txt"))
     }
 
     @Test

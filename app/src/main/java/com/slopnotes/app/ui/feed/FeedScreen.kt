@@ -1,8 +1,12 @@
 package com.slopnotes.app.ui.feed
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -44,6 +48,7 @@ import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MarkAsUnread
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -54,6 +59,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,9 +77,11 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -92,6 +100,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.slopnotes.app.R
 import com.slopnotes.app.data.db.AttachmentEntity
@@ -101,7 +113,9 @@ import com.slopnotes.app.data.db.NoteStatus
 import com.slopnotes.app.data.db.categoryList
 import com.slopnotes.app.data.prefs.BubbleDensity
 import com.slopnotes.app.domain.export.TagParser
+import com.slopnotes.app.domain.media.AudioPlayerController
 import com.slopnotes.app.domain.media.MediaStorageManager
+import com.slopnotes.app.domain.media.VoiceRecorder
 import com.slopnotes.app.ui.theme.LocalBubbleDensity
 import com.slopnotes.app.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.delay
@@ -120,8 +134,10 @@ private data class ViewerState(val attachments: List<AttachmentEntity>, val init
 fun FeedScreen(
     viewModel: FeedViewModel,
     mediaManager: MediaStorageManager,
+    audioPlayerController: AudioPlayerController,
     appTitle: String,
     pendingOpenExport: MutableStateFlow<Boolean>,
+    pendingScrollNoteId: MutableStateFlow<Long?>,
     isLocked: Boolean,
     onOpenSettings: () -> Unit,
     onOpenTrash: () -> Unit,
@@ -130,6 +146,7 @@ fun FeedScreen(
     val freshNoteId by viewModel.freshNoteId.collectAsStateWithLifecycle()
     val bubbleAlignment by viewModel.bubbleAlignment.collectAsStateWithLifecycle()
     val allCategories by viewModel.categories.collectAsStateWithLifecycle()
+    val audioState by audioPlayerController.state.collectAsStateWithLifecycle()
     val reduceMotion = LocalReduceMotion.current
     val bubbleDensity = LocalBubbleDensity.current
     val context = LocalContext.current
@@ -138,15 +155,102 @@ fun FeedScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
 
+    val voiceRecorder = remember { VoiceRecorder(context.applicationContext, mediaManager) }
+    var isRecording by remember { mutableStateOf(false) }
+    var recordingElapsedSec by remember { mutableIntStateOf(0) }
+
     var showExportSheet by remember { mutableStateOf(false) }
     var showEditor by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var showBulkCategoriesDialog by remember { mutableStateOf(false) }
     var rollbackTarget by remember { mutableStateOf<ExportEntity?>(null) }
     var categoryTarget by remember { mutableStateOf<NoteEntity?>(null) }
+    var reminderTarget by remember { mutableStateOf<NoteEntity?>(null) }
+    var showComposerReminderPicker by remember { mutableStateOf(false) }
     var viewerState by remember { mutableStateOf<ViewerState?>(null) }
     var scrollTargetId by remember { mutableStateOf<Long?>(null) }
     var highlightedId by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(isRecording) {
+        if (isRecording) {
+            recordingElapsedSec = 0
+            while (isRecording) {
+                delay(1_000L)
+                recordingElapsedSec++
+            }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && voiceRecorder.isRecording) {
+                voiceRecorder.cancelRecording()
+                isRecording = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (voiceRecorder.isRecording) {
+                voiceRecorder.cancelRecording()
+                isRecording = false
+            }
+            audioPlayerController.stop()
+        }
+    }
+
+    val startRecordingInternal = {
+        audioPlayerController.stop()
+        if (voiceRecorder.startRecording()) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            isRecording = true
+        } else {
+            Toast.makeText(context, R.string.voice_record_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            startRecordingInternal()
+        } else {
+            Toast.makeText(context, R.string.voice_permission_denied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val requestStartRecording = {
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            startRecordingInternal()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(context, R.string.reminder_permission_denied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val ensureNotificationPermission = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     val shouldOpenExport by pendingOpenExport.collectAsStateWithLifecycle()
     LaunchedEffect(shouldOpenExport, isLocked) {
@@ -156,12 +260,36 @@ fun FeedScreen(
         }
     }
 
+    val requestedScrollId by pendingScrollNoteId.collectAsStateWithLifecycle()
+    LaunchedEffect(requestedScrollId, isLocked) {
+        val target = requestedScrollId ?: return@LaunchedEffect
+        if (!isLocked) {
+            pendingScrollNoteId.value = null
+            viewModel.clearFiltersForScroll()
+            scrollTargetId = target
+        }
+    }
+
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(MediaStorageManager.MAX_ATTACHMENTS_PER_NOTE),
         onResult = viewModel::addPhotos,
     )
+    val videoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(MediaStorageManager.MAX_ATTACHMENTS_PER_NOTE),
+        onResult = viewModel::addVideos,
+    )
+    val filePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+        onResult = viewModel::addFiles,
+    )
     val openPhotoPicker = {
         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    val openVideoPicker = {
+        videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+    }
+    val openFilePicker = {
+        filePicker.launch(arrayOf("*/*"))
     }
 
     BackHandler(enabled = state.selectionMode || state.searchActive) {
@@ -294,7 +422,7 @@ fun FeedScreen(
                 }
 
                 AnimatedVisibility(
-                    visible = state.tagFilter != null || state.onlyUnexported,
+                    visible = state.tagFilter != null || state.onlyUnexported || state.onlyReminders || state.activeReminderCount > 0,
                     enter = if (reduceMotion) EnterTransition.None else fadeIn() + expandVertically(),
                     exit = if (reduceMotion) ExitTransition.None else fadeOut() + shrinkVertically(),
                 ) {
@@ -317,6 +445,28 @@ fun FeedScreen(
                                 onClear = viewModel::toggleOnlyUnexported,
                             )
                         }
+                        if (state.onlyReminders || state.activeReminderCount > 0) {
+                            FilterChip(
+                                selected = state.onlyReminders,
+                                onClick = viewModel::toggleOnlyReminders,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.NotificationsActive,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        if (state.activeReminderCount > 0) {
+                                            stringResource(R.string.filter_reminders_count, state.activeReminderCount)
+                                        } else {
+                                            stringResource(R.string.filter_reminders)
+                                        },
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -329,12 +479,31 @@ fun FeedScreen(
                     tagCounts = state.tagCounts,
                     replyTarget = state.replyTarget,
                     isEditing = state.isEditing,
+                    pendingReminderAt = state.pendingReminderAt,
                     pendingAttachments = viewModel.pendingAttachments,
                     mediaManager = mediaManager,
+                    isRecording = isRecording,
+                    recordingElapsedSec = recordingElapsedSec,
+                    onStartRecording = requestStartRecording,
+                    onCancelRecording = {
+                        voiceRecorder.cancelRecording()
+                        isRecording = false
+                    },
+                    onFinishRecording = {
+                        val recorded = voiceRecorder.stopRecording()
+                        isRecording = false
+                        if (recorded != null) {
+                            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                            viewModel.addVoiceRecording(recorded)
+                        }
+                    },
+                    onPickReminder = { showComposerReminderPicker = true },
                     onCancelBanner = {
                         if (state.isEditing) viewModel.cancelEdit() else viewModel.cancelReply()
                     },
                     onAttachPhoto = openPhotoPicker,
+                    onAttachVideo = openVideoPicker,
+                    onAttachFile = openFilePicker,
                     onRemoveAttachment = viewModel::removePendingAttachment,
                     onToggleChecklist = viewModel::toggleChecklist,
                     onSend = {
@@ -405,6 +574,7 @@ fun FeedScreen(
                                 parent = item.parent,
                                 attachments = noteAttachments,
                                 mediaManager = mediaManager,
+                                audioState = audioState,
                                 highlighted = highlightedId == item.note.id,
                                 isFresh = freshNoteId == item.note.id,
                                 alignment = bubbleAlignment,
@@ -425,8 +595,22 @@ fun FeedScreen(
                                     }
                                     scrollTargetId = parent.id
                                 },
-                                onImageClick = { idx -> viewerState = ViewerState(noteAttachments, idx) },
+                                onImageClick = { images, idx -> viewerState = ViewerState(images, idx) },
+                                onOpenAttachment = { att ->
+                                    val opened = mediaManager.openAttachmentExternally(context, att)
+                                    if (!opened) {
+                                        Toast.makeText(context, R.string.attachment_no_app, Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onToggleAudio = { att ->
+                                    audioPlayerController.togglePlay(att.localPath, mediaManager.resolveFile(att.localPath))
+                                },
+                                onSeekAudio = { att, pos ->
+                                    audioPlayerController.seekTo(att.localPath, pos)
+                                },
+                                onCycleAudioSpeed = audioPlayerController::cycleSpeed,
                                 onToggleChecklistLine = { lineIdx -> viewModel.toggleChecklistLine(item.note, lineIdx) },
+                                onReminderClick = { reminderTarget = item.note },
                                 onToggleSelect = { viewModel.toggleSelection(item.note.id) },
                                 onStartSelect = { viewModel.startSelection(item.note.id) },
                                 onReply = {
@@ -441,7 +625,10 @@ fun FeedScreen(
                                     copyText(context, item.note.text)
                                     scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.text_copied)) }
                                 },
-                                onDelete = { viewModel.deleteNote(item.note) },
+                                onDelete = {
+                                    noteAttachments.forEach { audioPlayerController.stopIfPlaying(it.localPath) }
+                                    viewModel.deleteNote(item.note)
+                                },
                             )
                         }
                     }
@@ -470,6 +657,8 @@ fun FeedScreen(
             pendingAttachments = viewModel.pendingAttachments,
             mediaManager = mediaManager,
             onAttachPhoto = openPhotoPicker,
+            onAttachVideo = openVideoPicker,
+            onAttachFile = openFilePicker,
             onRemoveAttachment = viewModel::removePendingAttachment,
             onToggleChecklist = viewModel::toggleChecklist,
             onInsertHash = { viewModel.insertAtCursor("#") },
@@ -522,6 +711,34 @@ fun FeedScreen(
                 showBulkCategoriesDialog = false
             },
             onDismiss = { showBulkCategoriesDialog = false },
+        )
+    }
+
+    reminderTarget?.let { note ->
+        ReminderPickerDialog(
+            currentReminderAt = note.reminderAt?.takeIf { !note.reminderDismissed },
+            onSetReminder = { triggerAt ->
+                ensureNotificationPermission()
+                viewModel.setNoteReminder(note.id, triggerAt)
+                scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.reminder_set)) }
+            },
+            onRemoveReminder = {
+                viewModel.setNoteReminder(note.id, null)
+                scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.reminder_removed)) }
+            },
+            onDismiss = { reminderTarget = null },
+        )
+    }
+
+    if (showComposerReminderPicker) {
+        ReminderPickerDialog(
+            currentReminderAt = state.pendingReminderAt,
+            onSetReminder = { triggerAt ->
+                ensureNotificationPermission()
+                viewModel.setPendingReminder(triggerAt)
+            },
+            onRemoveReminder = { viewModel.setPendingReminder(null) },
+            onDismiss = { showComposerReminderPicker = false },
         )
     }
 

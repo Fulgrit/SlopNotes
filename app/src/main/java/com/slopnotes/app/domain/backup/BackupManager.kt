@@ -3,10 +3,13 @@ package com.slopnotes.app.domain.backup
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.SlopNotesDatabase
 import com.slopnotes.app.data.prefs.UserPreferences
 import com.slopnotes.app.domain.export.ExportShareManager
 import com.slopnotes.app.domain.media.MediaStorageManager
+import com.slopnotes.app.domain.reminder.ReminderScheduler
+import com.slopnotes.app.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -26,10 +29,11 @@ class BackupManager(
     private val preferences: UserPreferences,
     private val mediaManager: MediaStorageManager,
     private val exportShareManager: ExportShareManager,
+    private val reminderScheduler: ReminderScheduler? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun createBackup(outputUri: Uri) = withContext(Dispatchers.IO) {
-        val data = db.withTransaction {
+    suspend fun createBackup(outputUri: Uri, includeVideos: Boolean = true) = withContext(Dispatchers.IO) {
+        val rawData = db.withTransaction {
             BackupData(
                 notes = db.noteDao().getAll(),
                 attachments = db.attachmentDao().getAll(),
@@ -39,8 +43,37 @@ class BackupManager(
                 preferences = preferences.readBackupPreferences(),
             )
         }
+        val excludedPaths = mutableSetOf<String>()
+        val data = if (includeVideos) {
+            rawData
+        } else {
+            val kept = rawData.attachments.filter { att ->
+                if (att.type == AttachmentType.VIDEO) {
+                    excludedPaths += att.localPath
+                    att.thumbnailPath?.let { excludedPaths += it }
+                    false
+                } else {
+                    true
+                }
+            }
+            rawData.copy(attachments = kept)
+        }
+
         val mediaDir = File(context.filesDir, MediaStorageManager.MEDIA_DIR)
         val mediaFiles = mediaDir.listFiles()?.filter { it.isFile }.orEmpty()
+        val attachmentEntries = mutableListOf<Pair<String, File>>()
+        for (subdir in MediaStorageManager.ATTACHMENT_SUBDIRS) {
+            if (!includeVideos && subdir == "video") continue
+            val dir = File(context.filesDir, "${MediaStorageManager.ATTACHMENTS_DIR}/$subdir")
+            if (!dir.exists()) continue
+            dir.listFiles()?.filter { it.isFile }?.forEach { file ->
+                val relPath = "${MediaStorageManager.ATTACHMENTS_DIR}/$subdir/${file.name}"
+                if (relPath !in excludedPaths) {
+                    attachmentEntries += relPath to file
+                }
+            }
+        }
+
         val manifest = BackupManifest(
             formatVersion = BackupSerializer.FORMAT_VERSION,
             dbSchemaVersion = BackupSerializer.DB_SCHEMA_VERSION,
@@ -64,6 +97,11 @@ class BackupManager(
 
             for (file in mediaFiles) {
                 zos.putNextEntry(ZipEntry("${BackupSerializer.MEDIA_PREFIX}${file.name}"))
+                file.inputStream().use { input -> input.copyTo(zos) }
+                zos.closeEntry()
+            }
+            for ((relPath, file) in attachmentEntries) {
+                zos.putNextEntry(ZipEntry(relPath))
                 file.inputStream().use { input -> input.copyTo(zos) }
                 zos.closeEntry()
             }
@@ -135,6 +173,9 @@ class BackupManager(
             BackupSerializer.decodeManifest(rawManifest)
             val data = BackupSerializer.decodeData(rawData)
 
+            val previousNoteIds = db.noteDao().getAll().map { it.id }
+            previousNoteIds.forEach { reminderScheduler?.cancel(it) }
+
             db.withTransaction {
                 db.attachmentDao().deleteAll()
                 db.noteDao().deleteAll()
@@ -164,9 +205,22 @@ class BackupManager(
                     src.copyTo(File(targetMediaDir, src.name), overwrite = true)
                 }
             }
+            val stagedAttachmentsDir = File(stagingDir, MediaStorageManager.ATTACHMENTS_DIR)
+            if (stagedAttachmentsDir.exists()) {
+                for (subdir in MediaStorageManager.ATTACHMENT_SUBDIRS) {
+                    val srcDir = File(stagedAttachmentsDir, subdir)
+                    if (!srcDir.exists()) continue
+                    val dstDir = File(context.filesDir, "${MediaStorageManager.ATTACHMENTS_DIR}/$subdir").apply { mkdirs() }
+                    srcDir.listFiles()?.filter { it.isFile }?.forEach { src ->
+                        src.copyTo(File(dstDir, src.name), overwrite = true)
+                    }
+                }
+            }
 
             exportShareManager.cleanExportsDir()
             preferences.applyBackupPreferences(data.preferences)
+            reminderScheduler?.rescheduleAll(data.notes, clock())
+            runCatching { WidgetUpdater.updateNow(context) }
         } finally {
             stagingDir.deleteRecursively()
         }

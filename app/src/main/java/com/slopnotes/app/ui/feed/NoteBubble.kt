@@ -37,24 +37,34 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,35 +79,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.slopnotes.app.R
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.NoteEntity
 import com.slopnotes.app.data.db.NoteStatus
 import com.slopnotes.app.data.prefs.BubbleAlignment
 import com.slopnotes.app.data.prefs.BubbleDensity
-import com.slopnotes.app.domain.checklist.ChecklistHelper
-import com.slopnotes.app.domain.checklist.NoteLine
-import com.slopnotes.app.domain.export.TagParser
-import com.slopnotes.app.domain.links.LinkTitleParser
+import com.slopnotes.app.domain.media.AudioPlaybackState
 import com.slopnotes.app.domain.media.MediaStorageManager
 import com.slopnotes.app.ui.theme.LocalBubbleDensity
 import com.slopnotes.app.ui.theme.LocalDyslexiaMode
@@ -106,9 +108,11 @@ import com.slopnotes.app.ui.theme.StatusModified
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val REMINDER_BADGE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM HH:mm")
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -117,6 +121,7 @@ fun NoteBubble(
     parent: NoteEntity?,
     attachments: List<AttachmentEntity>,
     mediaManager: MediaStorageManager,
+    audioState: AudioPlaybackState,
     highlighted: Boolean,
     isFresh: Boolean,
     alignment: BubbleAlignment,
@@ -125,8 +130,13 @@ fun NoteBubble(
     isSelected: Boolean,
     onTagClick: (String) -> Unit,
     onQuoteClick: (NoteEntity) -> Unit,
-    onImageClick: (Int) -> Unit,
+    onImageClick: (List<AttachmentEntity>, Int) -> Unit,
+    onOpenAttachment: (AttachmentEntity) -> Unit,
+    onToggleAudio: (AttachmentEntity) -> Unit,
+    onSeekAudio: (AttachmentEntity, Long) -> Unit,
+    onCycleAudioSpeed: () -> Unit,
     onToggleChecklistLine: (Int) -> Unit,
+    onReminderClick: () -> Unit,
     onToggleSelect: () -> Unit,
     onStartSelect: () -> Unit,
     onReply: () -> Unit,
@@ -166,13 +176,11 @@ fun NoteBubble(
     var crossed by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
 
-    // Enter animation for a just-sent note: slides up from below in ~180 ms (skipped when reduceMotion is on).
     val enter = remember { Animatable(if (isFresh && !reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (enter.value > 0f) enter.animateTo(0f, tween(durationMillis = 180))
     }
 
-    // Reply swipe goes toward the screen center: right for LEFT-aligned bubbles, left for RIGHT-aligned ones.
     val isRight = alignment == BubbleAlignment.RIGHT
     val direction = if (isRight) -1f else 1f
     val bubbleShape = RoundedCornerShape(
@@ -284,12 +292,17 @@ fun NoteBubble(
                         BubbleAttachments(
                             attachments = attachments,
                             mediaManager = mediaManager,
+                            audioState = audioState,
                             clickable = !selectionMode,
                             onImageClick = onImageClick,
+                            onOpenAttachment = onOpenAttachment,
+                            onToggleAudio = onToggleAudio,
+                            onSeekAudio = onSeekAudio,
+                            onCycleAudioSpeed = onCycleAudioSpeed,
                         )
                     }
                     if (note.text.isNotBlank()) {
-                        NoteBody(
+                        MarkdownNoteBody(
                             text = note.text,
                             selectionMode = selectionMode,
                             onTagClick = onTagClick,
@@ -300,6 +313,14 @@ fun NoteBubble(
                         )
                     }
                     if (categories.isNotEmpty()) CategoryChips(categories)
+                    val activeReminderAt = note.reminderAt?.takeIf { !note.reminderDismissed }
+                    if (activeReminderAt != null) {
+                        ReminderBadge(
+                            reminderAt = activeReminderAt,
+                            clickable = !selectionMode,
+                            onClick = onReminderClick,
+                        )
+                    }
                     Row(
                         modifier = Modifier
                             .align(Alignment.End)
@@ -335,6 +356,7 @@ fun NoteBubble(
                 onReply = onReply,
                 onEdit = onEdit,
                 onCategories = onCategories,
+                onRemind = onReminderClick,
                 onTogglePin = onTogglePin,
                 onStartSelect = onStartSelect,
                 onToggleSkipped = onToggleSkipped,
@@ -349,210 +371,351 @@ fun NoteBubble(
 private fun BubbleAttachments(
     attachments: List<AttachmentEntity>,
     mediaManager: MediaStorageManager,
+    audioState: AudioPlaybackState,
     clickable: Boolean,
-    onImageClick: (Int) -> Unit,
+    onImageClick: (List<AttachmentEntity>, Int) -> Unit,
+    onOpenAttachment: (AttachmentEntity) -> Unit,
+    onToggleAudio: (AttachmentEntity) -> Unit,
+    onSeekAudio: (AttachmentEntity, Long) -> Unit,
+    onCycleAudioSpeed: () -> Unit,
 ) {
+    val images = remember(attachments) { attachments.filter { it.type == AttachmentType.IMAGE } }
+    val videos = remember(attachments) { attachments.filter { it.type == AttachmentType.VIDEO } }
+    val audios = remember(attachments) { attachments.filter { it.type == AttachmentType.AUDIO } }
+    val files = remember(attachments) { attachments.filter { it.type == AttachmentType.FILE } }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (attachments.size == 1) {
-            val att = attachments.first()
-            val file = remember(att.localPath) { mediaManager.resolveFile(att.localPath) }
-            AsyncImage(
-                model = file,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 120.dp, max = 220.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .then(if (clickable) Modifier.clickable { onImageClick(0) } else Modifier),
+        if (images.isNotEmpty()) {
+            if (images.size == 1) {
+                val att = images.first()
+                val file = remember(att.localPath) { mediaManager.resolveFile(att.localPath) }
+                AsyncImage(
+                    model = file,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 120.dp, max = 220.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .then(if (clickable) Modifier.clickable { onImageClick(images, 0) } else Modifier),
+                )
+            } else {
+                val rows = remember(images) { images.withIndex().chunked(2) }
+                rows.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        row.forEach { (index, att) ->
+                            val file = remember(att.localPath) { mediaManager.resolveFile(att.localPath) }
+                            AsyncImage(
+                                model = file,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .then(if (clickable) Modifier.clickable { onImageClick(images, index) } else Modifier),
+                            )
+                        }
+                        if (row.size == 1) {
+                            Box(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        videos.forEach { att ->
+            VideoAttachmentCard(
+                attachment = att,
+                mediaManager = mediaManager,
+                clickable = clickable,
+                onClick = { onOpenAttachment(att) },
             )
-        } else {
-            val rows = remember(attachments) { attachments.withIndex().chunked(2) }
-            rows.forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    row.forEach { (index, att) ->
-                        val file = remember(att.localPath) { mediaManager.resolveFile(att.localPath) }
-                        AsyncImage(
-                            model = file,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .then(if (clickable) Modifier.clickable { onImageClick(index) } else Modifier),
-                        )
-                    }
-                    if (row.size == 1) {
-                        Box(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
         }
-    }
-}
 
-private sealed interface BodyBlock {
-    data class TextBlock(val text: String) : BodyBlock
-    data class ChecklistBlock(val line: NoteLine.Checklist) : BodyBlock
-}
-
-@Composable
-private fun NoteBody(
-    text: String,
-    selectionMode: Boolean,
-    onTagClick: (String) -> Unit,
-    onToggleChecklistLine: (Int) -> Unit,
-) {
-    val blocks = remember(text) {
-        val parsed = ChecklistHelper.parseLines(text)
-        val out = mutableListOf<BodyBlock>()
-        val plainBuffer = mutableListOf<String>()
-        fun flushPlain() {
-            if (plainBuffer.isNotEmpty()) {
-                out += BodyBlock.TextBlock(plainBuffer.joinToString("\n"))
-                plainBuffer.clear()
-            }
+        audios.forEach { att ->
+            AudioPlayerCard(
+                attachment = att,
+                audioState = audioState,
+                enabled = clickable,
+                onTogglePlay = { onToggleAudio(att) },
+                onSeek = { pos -> onSeekAudio(att, pos) },
+                onCycleSpeed = onCycleAudioSpeed,
+            )
         }
-        for (line in parsed) {
-            when (line) {
-                is NoteLine.Plain -> plainBuffer += line.text
-                is NoteLine.Checklist -> {
-                    flushPlain()
-                    out += BodyBlock.ChecklistBlock(line)
-                }
-            }
-        }
-        flushPlain()
-        out
-    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        blocks.forEach { block ->
-            when (block) {
-                is BodyBlock.TextBlock -> NoteRichText(
-                    text = block.text,
-                    onTagClick = onTagClick,
-                    linksEnabled = !selectionMode,
-                )
-                is BodyBlock.ChecklistBlock -> ChecklistRow(
-                    line = block.line,
-                    enabled = !selectionMode,
-                    onToggle = { onToggleChecklistLine(block.line.lineIndex) },
-                    onTagClick = onTagClick,
-                )
-            }
+        files.forEach { att ->
+            FileAttachmentCard(
+                attachment = att,
+                clickable = clickable,
+                onClick = { onOpenAttachment(att) },
+            )
         }
     }
 }
 
 @Composable
-private fun ChecklistRow(
-    line: NoteLine.Checklist,
-    enabled: Boolean,
-    onToggle: () -> Unit,
-    onTagClick: (String) -> Unit,
+private fun VideoAttachmentCard(
+    attachment: AttachmentEntity,
+    mediaManager: MediaStorageManager,
+    clickable: Boolean,
+    onClick: () -> Unit,
 ) {
-    Row(
+    val thumbFile = remember(attachment.thumbnailPath) {
+        attachment.thumbnailPath?.let { mediaManager.resolveFile(it) }
+    }
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .then(if (enabled) Modifier.clickable(onClick = onToggle) else Modifier)
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .height(160.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF1A1F1D))
+            .then(if (clickable) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        Checkbox(
-            checked = line.checked,
-            onCheckedChange = if (enabled) { _ -> onToggle() } else null,
-            modifier = Modifier.size(20.dp),
-        )
-        NoteRichText(
-            text = line.text,
-            onTagClick = onTagClick,
-            struckThrough = line.checked,
-            linksEnabled = enabled,
+        if (thumbFile != null) {
+            AsyncImage(
+                model = thumbFile,
+                contentDescription = attachment.displayName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.Videocam,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .size(48.dp)
+                    .align(Alignment.Center),
+            )
+        }
+        Box(
             modifier = Modifier
-                .weight(1f)
-                .alpha(if (line.checked) 0.6f else 1f),
-        )
+                .size(48.dp)
+                .align(Alignment.Center)
+                .background(Color.Black.copy(alpha = 0.55f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.PlayArrow,
+                contentDescription = stringResource(R.string.video_play),
+                tint = Color.White,
+                modifier = Modifier.size(30.dp),
+            )
+        }
+        if (attachment.durationMs > 0L) {
+            Surface(
+                color = Color.Black.copy(alpha = 0.65f),
+                shape = RoundedCornerShape(6.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp),
+            ) {
+                Text(
+                    text = MediaStorageManager.formatDuration(attachment.durationMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun NoteRichText(
-    text: String,
-    onTagClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    struckThrough: Boolean = false,
-    linksEnabled: Boolean = true,
+private fun AudioPlayerCard(
+    attachment: AttachmentEntity,
+    audioState: AudioPlaybackState,
+    enabled: Boolean,
+    onTogglePlay: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
 ) {
-    val tagColor = MaterialTheme.colorScheme.primary
-    val linkColor = MaterialTheme.colorScheme.tertiary
-    val uriHandler = LocalUriHandler.current
-    val currentOnTagClick by rememberUpdatedState(onTagClick)
+    val isActive = audioState.activePath == attachment.localPath
+    val isPlaying = isActive && audioState.isPlaying
+    val totalMs = if (isActive && audioState.durationMs > 0L) {
+        audioState.durationMs
+    } else {
+        attachment.durationMs.coerceAtLeast(1L)
+    }
+    val currentMs = if (isActive) audioState.positionMs.coerceIn(0L, totalMs) else 0L
+    val speedLabel = when {
+        audioState.speed < 1.25f -> "1x"
+        audioState.speed < 1.75f -> "1.5x"
+        else -> "2x"
+    }
 
-    val annotated = remember(text, tagColor, linkColor, linksEnabled) {
-        val urlMatches = LinkTitleParser.findUrls(text)
-        val tagMatches = TagParser.findTags(text).filter { tagMatch ->
-            urlMatches.none { urlMatch ->
-                tagMatch.range.first >= urlMatch.range.first && tagMatch.range.last <= urlMatch.range.last
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconButton(
+                onClick = onTogglePlay,
+                enabled = enabled,
+                modifier = Modifier.size(38.dp),
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = stringResource(if (isPlaying) R.string.audio_pause else R.string.audio_play),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
-        }
-        buildAnnotatedString {
-            append(text)
-            urlMatches.forEach { match ->
-                val urlStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
-                if (linksEnabled) {
-                    addLink(
-                        LinkAnnotation.Clickable(
-                            tag = match.url,
-                            styles = TextLinkStyles(urlStyle),
-                            linkInteractionListener = { runCatching { uriHandler.openUri(match.url) } },
-                        ),
-                        start = match.range.first,
-                        end = match.range.last + 1,
+            Column(modifier = Modifier.weight(1f)) {
+                Slider(
+                    value = currentMs.toFloat(),
+                    onValueChange = { pos -> if (enabled && isActive) onSeek(pos.toLong()) },
+                    valueRange = 0f..totalMs.toFloat(),
+                    enabled = enabled && isActive,
+                    modifier = Modifier.height(24.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "${MediaStorageManager.formatDuration(currentMs)} / ${MediaStorageManager.formatDuration(totalMs)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                } else {
-                    addStyle(urlStyle, start = match.range.first, end = match.range.last + 1)
                 }
             }
-            tagMatches.forEach { match ->
-                val tagStyle = SpanStyle(color = tagColor, fontWeight = FontWeight.Medium)
-                if (linksEnabled) {
-                    addLink(
-                        LinkAnnotation.Clickable(
-                            tag = match.tag,
-                            styles = TextLinkStyles(tagStyle),
-                            linkInteractionListener = { currentOnTagClick(match.tag) },
-                        ),
-                        start = match.range.first,
-                        end = match.range.last + 1,
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .then(if (enabled) Modifier.clickable(onClick = onCycleSpeed) else Modifier),
+            ) {
+                Text(
+                    text = speedLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileAttachmentCard(
+    attachment: AttachmentEntity,
+    clickable: Boolean,
+    onClick: () -> Unit,
+) {
+    val name = attachment.displayName.ifBlank { attachment.localPath.substringAfterLast('/') }
+    val lowerMime = attachment.mimeType.lowercase(Locale.ROOT)
+    val lowerName = name.lowercase(Locale.ROOT)
+    val icon = when {
+        lowerMime == "application/pdf" || lowerName.endsWith(".pdf") -> Icons.Filled.PictureAsPdf
+        lowerMime.contains("zip") || lowerMime.contains("rar") || lowerMime.contains("7z") ||
+            lowerName.endsWith(".zip") || lowerName.endsWith(".rar") || lowerName.endsWith(".7z") ->
+            Icons.Filled.FolderZip
+        lowerMime.startsWith("text/") || lowerName.endsWith(".doc") || lowerName.endsWith(".docx") ||
+            lowerName.endsWith(".txt") || lowerName.endsWith(".md") -> Icons.Filled.Description
+        else -> Icons.Filled.InsertDriveFile
+    }
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .then(if (clickable) Modifier.clickable(onClick = onClick) else Modifier),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(26.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (attachment.fileSizeBytes > 0L) {
+                    Text(
+                        text = MediaStorageManager.formatFileSize(attachment.fileSizeBytes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                } else {
-                    addStyle(tagStyle, start = match.range.first, end = match.range.last + 1)
                 }
             }
         }
     }
-    val dyslexiaMode = LocalDyslexiaMode.current
-    val bodyStyle = MaterialTheme.typography.bodyLarge
-    Text(
-        text = annotated,
-        style = bodyStyle.copy(
-            letterSpacing = if (dyslexiaMode) bodyStyle.letterSpacing else 0.sp,
-            textDecoration = if (struckThrough) TextDecoration.LineThrough else TextDecoration.None,
-        ),
-        modifier = modifier,
-    )
+}
+
+@Composable
+private fun ReminderBadge(
+    reminderAt: Long,
+    clickable: Boolean,
+    onClick: () -> Unit,
+) {
+    val isOverdue = remember(reminderAt) { reminderAt <= System.currentTimeMillis() }
+    val bgColor = if (isOverdue) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
+    }
+    val fgColor = if (isOverdue) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
+    val formatted = remember(reminderAt) {
+        REMINDER_BADGE_FORMAT.format(Instant.ofEpochMilli(reminderAt).atZone(ZoneId.systemDefault()))
+    }
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = bgColor,
+        modifier = Modifier
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(50))
+            .then(if (clickable) Modifier.clickable(onClick = onClick) else Modifier),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Alarm,
+                contentDescription = null,
+                tint = fgColor,
+                modifier = Modifier.size(13.dp),
+            )
+            Text(
+                text = formatted,
+                style = MaterialTheme.typography.labelSmall,
+                color = fgColor,
+            )
+        }
+    }
 }
 
 @Composable
@@ -575,7 +738,7 @@ private fun QuoteBlock(parent: NoteEntity?, clickable: Boolean, onClick: () -> U
                 .background(accent),
         )
         Text(
-            text = parent?.let { it.text.ifBlank { stringResource(R.string.note_photo_only_preview) } }
+            text = parent?.let { it.text.ifBlank { stringResource(R.string.note_attachment_only_preview) } }
                 ?: stringResource(R.string.note_original_deleted),
             style = MaterialTheme.typography.bodySmall,
             fontStyle = if (parent == null && !dyslexiaMode) FontStyle.Italic else FontStyle.Normal,
@@ -639,6 +802,7 @@ private fun NoteMenu(
     onReply: () -> Unit,
     onEdit: () -> Unit,
     onCategories: () -> Unit,
+    onRemind: () -> Unit,
     onTogglePin: () -> Unit,
     onStartSelect: () -> Unit,
     onToggleSkipped: () -> Unit,
@@ -649,6 +813,7 @@ private fun NoteMenu(
         MenuItem(R.string.menu_reply, Icons.AutoMirrored.Filled.Reply) { onDismiss(); onReply() }
         MenuItem(R.string.menu_edit, Icons.Filled.Edit) { onDismiss(); onEdit() }
         MenuItem(R.string.menu_categories, Icons.Filled.Category) { onDismiss(); onCategories() }
+        MenuItem(R.string.menu_remind, Icons.Filled.NotificationsActive) { onDismiss(); onRemind() }
         MenuItem(
             if (isPinned) R.string.menu_unpin else R.string.menu_pin,
             Icons.Filled.PushPin,

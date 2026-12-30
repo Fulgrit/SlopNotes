@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -114,6 +115,8 @@ fun SettingsScreen(
 
     var newCategory by remember { mutableStateOf("") }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showCreateBackupDialog by remember { mutableStateOf(false) }
+    var includeVideosInBackup by remember { mutableStateOf(true) }
     var showClearAllDialog by remember { mutableStateOf(false) }
     var confirmKeywordInput by remember { mutableStateOf("") }
 
@@ -124,7 +127,7 @@ fun SettingsScreen(
 
     val createBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
-        onResult = { uri -> if (uri != null) viewModel.createBackup(uri) },
+        onResult = { uri -> if (uri != null) viewModel.createBackup(uri, includeVideos = includeVideosInBackup) },
     )
     val restoreBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -525,10 +528,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(
-                onClick = {
-                    val fileName = BackupSerializer.backupFileName(System.currentTimeMillis())
-                    createBackupLauncher.launch(fileName)
-                },
+                onClick = { showCreateBackupDialog = true },
                 enabled = !backupBusy,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -624,6 +624,48 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = { showLanguageDialog = false }) {
                     Text(stringResource(R.string.action_close))
+                }
+            },
+        )
+    }
+
+    if (showCreateBackupDialog) {
+        AlertDialog(
+            onDismissRequest = { showCreateBackupDialog = false },
+            title = { Text(stringResource(R.string.backup_options_title)) },
+            text = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { includeVideosInBackup = !includeVideosInBackup }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Checkbox(
+                        checked = includeVideosInBackup,
+                        onCheckedChange = { includeVideosInBackup = it },
+                    )
+                    Text(
+                        text = stringResource(R.string.backup_include_videos),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showCreateBackupDialog = false
+                        val fileName = BackupSerializer.backupFileName(System.currentTimeMillis())
+                        createBackupLauncher.launch(fileName)
+                    },
+                ) {
+                    Text(stringResource(R.string.backup_create_button))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCreateBackupDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )

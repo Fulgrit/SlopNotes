@@ -1,6 +1,7 @@
 package com.slopnotes.app.ui.feed
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +25,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -47,6 +51,8 @@ fun FullScreenEditorDialog(
     pendingAttachments: List<PendingAttachment>,
     mediaManager: MediaStorageManager,
     onAttachPhoto: () -> Unit,
+    onAttachVideo: () -> Unit,
+    onAttachFile: () -> Unit,
     onRemoveAttachment: (PendingAttachment) -> Unit,
     onToggleChecklist: () -> Unit,
     onInsertHash: () -> Unit,
@@ -55,6 +61,7 @@ fun FullScreenEditorDialog(
     onDismiss: () -> Unit,
 ) {
     val canSend = value.text.isNotBlank() || pendingAttachments.isNotEmpty()
+    var attachMenuOpen by remember { mutableStateOf(false) }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -116,10 +123,19 @@ fun FullScreenEditorDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    IconButton(onClick = onAttachPhoto) {
-                        Icon(
-                            imageVector = Icons.Filled.AttachFile,
-                            contentDescription = stringResource(R.string.action_attach_photo),
+                    Box {
+                        IconButton(onClick = { attachMenuOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.AttachFile,
+                                contentDescription = stringResource(R.string.action_attach_menu),
+                            )
+                        }
+                        AttachmentPickerMenu(
+                            expanded = attachMenuOpen,
+                            onDismiss = { attachMenuOpen = false },
+                            onPhoto = { attachMenuOpen = false; onAttachPhoto() },
+                            onVideo = { attachMenuOpen = false; onAttachVideo() },
+                            onFile = { attachMenuOpen = false; onAttachFile() },
                         )
                     }
                     IconButton(onClick = onToggleChecklist) {

@@ -27,4 +27,9 @@ data class AttachmentEntity(
     val height: Int,
     val sortOrder: Int,
     val createdAt: Long,
+    val type: AttachmentType = AttachmentType.IMAGE,
+    val displayName: String = "",
+    val fileSizeBytes: Long = 0L,
+    val durationMs: Long = 0L,
+    val thumbnailPath: String? = null,
 )

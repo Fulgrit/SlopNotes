@@ -16,6 +16,13 @@ class Converters {
     @TypeConverter
     fun stringToStatus(value: String): NoteStatus =
         runCatching { NoteStatus.valueOf(value) }.getOrDefault(NoteStatus.NEW)
+
+    @TypeConverter
+    fun attachmentTypeToString(type: AttachmentType): String = type.name
+
+    @TypeConverter
+    fun stringToAttachmentType(value: String): AttachmentType =
+        runCatching { AttachmentType.valueOf(value) }.getOrDefault(AttachmentType.IMAGE)
 }
 
 @Database(
@@ -26,7 +33,7 @@ class Converters {
         DraftSnapshotEntity::class,
         LinkPreviewEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -85,9 +92,26 @@ abstract class SlopNotesDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_4_5_STATEMENTS = listOf(
+            "ALTER TABLE attachments ADD COLUMN type TEXT NOT NULL DEFAULT 'IMAGE'",
+            "ALTER TABLE attachments ADD COLUMN displayName TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE attachments ADD COLUMN fileSizeBytes INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE attachments ADD COLUMN durationMs INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE attachments ADD COLUMN thumbnailPath TEXT",
+            "ALTER TABLE notes ADD COLUMN reminderAt INTEGER",
+            "ALTER TABLE notes ADD COLUMN reminderDismissed INTEGER NOT NULL DEFAULT 0",
+        )
+
+        /** v4 -> v5: universal attachment metadata (audio/video/file) and note reminders. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_4_5_STATEMENTS.forEach { sql -> db.execSQL(sql) }
+            }
+        }
+
         fun create(context: Context): SlopNotesDatabase =
             Room.databaseBuilder(context, SlopNotesDatabase::class.java, "slopnotes.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

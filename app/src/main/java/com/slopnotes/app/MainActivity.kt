@@ -69,6 +69,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OPEN_EXPORT = "com.slopnotes.app.EXTRA_OPEN_EXPORT"
+        const val ACTION_OPEN_NOTE = "com.slopnotes.app.ACTION_OPEN_NOTE"
+        const val EXTRA_SCROLL_NOTE_ID = "com.slopnotes.app.EXTRA_SCROLL_NOTE_ID"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,6 +120,7 @@ class MainActivity : AppCompatActivity() {
                     when (event) {
                         Lifecycle.Event.ON_STOP -> {
                             if (!isChangingConfigurations) {
+                                container.audioPlayerController.stop()
                                 container.appLockManager.onAppBackgrounded()
                             }
                         }
@@ -185,6 +188,11 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_OPEN_EXPORT)
             container.pendingOpenExport.value = true
         }
+        val scrollId = intent.getLongExtra(EXTRA_SCROLL_NOTE_ID, -1L)
+        if (scrollId > 0L) {
+            intent.removeExtra(EXTRA_SCROLL_NOTE_ID)
+            container.pendingScrollNoteId.value = scrollId
+        }
         val action = intent.action ?: return
         if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return
 
@@ -204,7 +212,7 @@ class MainActivity : AppCompatActivity() {
                 "$extraSubject\n$extraText"
             else -> extraText ?: extraSubject
         }
-        val imageUris: List<Uri> = when (action) {
+        val mediaUris: List<Uri> = when (action) {
             Intent.ACTION_SEND -> listOfNotNull(
                 IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java),
             )
@@ -213,8 +221,8 @@ class MainActivity : AppCompatActivity() {
                 .orEmpty()
             else -> emptyList()
         }
-        if (combinedText == null && imageUris.isEmpty()) return null
-        return SharedPayload(text = combinedText, imageUris = imageUris)
+        if (combinedText == null && mediaUris.isEmpty()) return null
+        return SharedPayload(text = combinedText, mediaUris = mediaUris, mimeType = intent.type)
     }
 }
 
@@ -247,6 +255,20 @@ private fun SlopNotesNavHost(
         container.pendingOpenExport.filter { it }.collect {
             if (!prefs.onboardingCompleted) {
                 container.pendingOpenExport.value = false
+            } else {
+                val current = navController.currentDestination?.route
+                if (current != null && current != ROUTE_FEED) {
+                    navController.popBackStack(ROUTE_FEED, inclusive = false)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(container, isLocked, prefs.onboardingCompleted) {
+        if (isLocked) return@LaunchedEffect
+        container.pendingScrollNoteId.filterNotNull().collect {
+            if (!prefs.onboardingCompleted) {
+                container.pendingScrollNoteId.value = null
             } else {
                 val current = navController.currentDestination?.route
                 if (current != null && current != ROUTE_FEED) {
@@ -297,8 +319,10 @@ private fun SlopNotesNavHost(
             FeedScreen(
                 viewModel = viewModel,
                 mediaManager = container.mediaStorageManager,
+                audioPlayerController = container.audioPlayerController,
                 appTitle = appTitle,
                 pendingOpenExport = container.pendingOpenExport,
+                pendingScrollNoteId = container.pendingScrollNoteId,
                 isLocked = isLocked,
                 onOpenSettings = {
                     if (backStackEntry.lifecycle.currentState == Lifecycle.State.RESUMED) {

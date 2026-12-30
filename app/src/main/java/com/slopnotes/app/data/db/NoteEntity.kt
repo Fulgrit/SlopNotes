@@ -23,4 +23,6 @@ data class NoteEntity(
     val exportedHash: String? = null,
     /** Assigned categories, serialized with [CategoryCodec]. */
     val categories: String = "",
+    val reminderAt: Long? = null,
+    val reminderDismissed: Boolean = false,
 )

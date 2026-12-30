@@ -203,7 +203,7 @@ private fun DeletedNotesTab(
                 if (note.text.isNotBlank()) append(note.text)
                 if (photoCount > 0) {
                     if (isNotEmpty()) append(" · ")
-                    append(pluralStringResource(R.plurals.photo_count, photoCount, photoCount))
+                    append(pluralStringResource(R.plurals.attachment_count, photoCount, photoCount))
                 }
             }
 
@@ -213,7 +213,7 @@ private fun DeletedNotesTab(
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = preview.ifBlank { stringResource(R.string.note_photo_only_preview) },
+                        text = preview.ifBlank { stringResource(R.string.note_attachment_only_preview) },
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 4,
                         overflow = TextOverflow.Ellipsis,

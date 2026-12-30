@@ -1,10 +1,12 @@
 package com.slopnotes.app.domain.export
 
 import com.slopnotes.app.data.db.AttachmentEntity
+import com.slopnotes.app.data.db.AttachmentType
 import com.slopnotes.app.data.db.NoteEntity
 import com.slopnotes.app.data.db.NoteStatus
 import com.slopnotes.app.data.db.categoryList
 import com.slopnotes.app.domain.links.LinkTitleParser
+import com.slopnotes.app.domain.media.MediaStorageManager
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -21,6 +23,10 @@ data class ExportStrings(
     val noCategories: String,
     /** Localized label before canonical attachment names (e.g. "Attachments" / "Вложения"). */
     val attachmentsLabel: String = "Attachments",
+    /** Localized label for exported voice notes. */
+    val voiceNoteLabel: String = "Voice note",
+    /** Localized label for exported video attachments. */
+    val videoLabel: String = "Video",
     /** Optional fallback metadata block appended if a custom template omits both `{{NOTES_BODY}}` and metadata placeholders. */
     val metadataFallbackTemplate: String = "",
 )
@@ -102,19 +108,53 @@ object MarkdownExportGenerator {
         val context = resolveContext(allNotes, notes)
 
         val exportedAttachments = mutableListOf<ExportedAttachment>()
-        val canonicalNamesByNote = mutableMapOf<Long, List<String>>()
+        val usedExportNames = mutableSetOf<String>()
+        val imageNamesByNote = mutableMapOf<Long, List<String>>()
+        val extraAttachmentLinesByNote = mutableMapOf<Long, List<String>>()
 
         fun registerAttachments(noteId: Long) {
             val list = attachmentsByNote[noteId]
                 ?.sortedWith(compareBy({ it.sortOrder }, { it.id }))
                 .orEmpty()
             if (list.isEmpty()) return
-            val names = list.mapIndexed { idx, att ->
-                val canonical = canonicalAttachmentName(noteId, idx + 1)
-                exportedAttachments += ExportedAttachment(localPath = att.localPath, canonicalName = canonical)
-                canonical
+            val imageNames = mutableListOf<String>()
+            val extraLines = mutableListOf<String>()
+            var imgIdx = 0
+            var otherIdx = 0
+            for (att in list) {
+                when (att.type) {
+                    AttachmentType.IMAGE -> {
+                        imgIdx++
+                        val canonical = canonicalAttachmentName(noteId, imgIdx)
+                        usedExportNames += canonical
+                        exportedAttachments += ExportedAttachment(localPath = att.localPath, canonicalName = canonical)
+                        imageNames += canonical
+                    }
+                    AttachmentType.AUDIO -> {
+                        otherIdx++
+                        val exportName = canonicalNonImageName(noteId, otherIdx, att, usedExportNames)
+                        exportedAttachments += ExportedAttachment(localPath = att.localPath, canonicalName = exportName)
+                        val dur = MediaStorageManager.formatDuration(att.durationMs)
+                        extraLines += "🎙 ${strings.voiceNoteLabel} ($dur) — $exportName"
+                    }
+                    AttachmentType.VIDEO -> {
+                        otherIdx++
+                        val exportName = canonicalNonImageName(noteId, otherIdx, att, usedExportNames)
+                        exportedAttachments += ExportedAttachment(localPath = att.localPath, canonicalName = exportName)
+                        val dur = MediaStorageManager.formatDuration(att.durationMs)
+                        extraLines += "🎬 ${strings.videoLabel} ($dur) — $exportName"
+                    }
+                    AttachmentType.FILE -> {
+                        otherIdx++
+                        val exportName = canonicalNonImageName(noteId, otherIdx, att, usedExportNames)
+                        exportedAttachments += ExportedAttachment(localPath = att.localPath, canonicalName = exportName)
+                        val size = MediaStorageManager.formatFileSize(att.fileSizeBytes)
+                        extraLines += "📎 $exportName ($size)"
+                    }
+                }
             }
-            canonicalNamesByNote[noteId] = names
+            if (imageNames.isNotEmpty()) imageNamesByNote[noteId] = imageNames
+            if (extraLines.isNotEmpty()) extraAttachmentLinesByNote[noteId] = extraLines
         }
 
         context.forEach { registerAttachments(it.id) }
@@ -133,9 +173,10 @@ object MarkdownExportGenerator {
                     note = it,
                     zone = zone,
                     markUpdated = false,
-                    attachmentNames = canonicalNamesByNote[it.id].orEmpty(),
+                    attachmentNames = imageNamesByNote[it.id].orEmpty(),
                     attachmentsLabel = strings.attachmentsLabel,
                     linkTitles = linkTitles,
+                    extraAttachmentLines = extraAttachmentLinesByNote[it.id].orEmpty(),
                 )
             }
             fill(strings.contextTemplate, mapOf("CONTEXT_NOTES" to body))
@@ -145,9 +186,10 @@ object MarkdownExportGenerator {
                 note = it,
                 zone = zone,
                 markUpdated = true,
-                attachmentNames = canonicalNamesByNote[it.id].orEmpty(),
+                attachmentNames = imageNamesByNote[it.id].orEmpty(),
                 attachmentsLabel = strings.attachmentsLabel,
                 linkTitles = linkTitles,
+                extraAttachmentLines = extraAttachmentLinesByNote[it.id].orEmpty(),
             )
         }
 
@@ -212,6 +254,7 @@ object MarkdownExportGenerator {
         attachmentNames: List<String> = emptyList(),
         attachmentsLabel: String = "Attachments",
         linkTitles: Map<String, String> = emptyMap(),
+        extraAttachmentLines: List<String> = emptyList(),
     ): String {
         val segments = mutableListOf(
             "#${note.id}",
@@ -227,15 +270,47 @@ object MarkdownExportGenerator {
 
         val trimmed = note.text.replace("\r\n", "\n").replace('\r', '\n').trim()
         val header = "- **[${segments.joinToString(" | ")}]**"
-        if (trimmed.isEmpty()) return header
+        val bodyLines = mutableListOf<String>()
+        if (trimmed.isNotEmpty()) {
+            val enriched = LinkTitleParser.replaceBareUrls(trimmed, linkTitles)
+            bodyLines += enriched.split('\n')
+        }
+        bodyLines += extraAttachmentLines
+        if (bodyLines.isEmpty()) return header
 
-        val enriched = LinkTitleParser.replaceBareUrls(trimmed, linkTitles)
-        val lines = enriched.split('\n')
-        val text = lines.mapIndexed { i, line -> if (i == 0) line else "  $line" }.joinToString("\n")
+        val text = bodyLines.mapIndexed { i, line -> if (i == 0) line else "  $line" }.joinToString("\n")
         return "$header $text"
     }
 
     fun canonicalAttachmentName(noteId: Long, oneBasedIndex: Int): String = "note_${noteId}_$oneBasedIndex.jpg"
+
+    private fun canonicalNonImageName(
+        noteId: Long,
+        oneBasedIndex: Int,
+        att: AttachmentEntity,
+        usedNames: MutableSet<String>,
+    ): String {
+        val sanitized = att.displayName
+            .replace(Regex("[/\\\\:*?\"<>|]"), "_")
+            .trim()
+        val fallbackExt = att.localPath.substringAfterLast('.', "").takeIf { it.isNotBlank() } ?: when (att.type) {
+            AttachmentType.AUDIO -> "m4a"
+            AttachmentType.VIDEO -> "mp4"
+            AttachmentType.FILE -> "bin"
+            AttachmentType.IMAGE -> "jpg"
+        }
+        val base = sanitized.ifBlank { "note_${noteId}_$oneBasedIndex.$fallbackExt" }
+        var candidate = base
+        if (!usedNames.add(candidate)) {
+            candidate = "note_${noteId}_${oneBasedIndex}_$base"
+            var suffix = 2
+            while (!usedNames.add(candidate)) {
+                candidate = "note_${noteId}_${oneBasedIndex}_${suffix}_$base"
+                suffix++
+            }
+        }
+        return candidate
+    }
 
     fun fileName(exportNumber: Int, exportTimeMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
         "SlopNotes_export_#${exportNumber}_${FILE_DATE_FORMAT.format(Instant.ofEpochMilli(exportTimeMillis).atZone(zone))}.md"

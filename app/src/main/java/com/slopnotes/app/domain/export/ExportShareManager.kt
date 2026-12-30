@@ -46,6 +46,8 @@ class ExportShareManager(private val context: Context) {
             notesTemplate = res.getString(R.string.export_notes_template),
             noCategories = res.getString(R.string.export_no_categories),
             attachmentsLabel = res.getString(R.string.export_attachments_label),
+            voiceNoteLabel = res.getString(R.string.export_voice_note),
+            videoLabel = res.getString(R.string.export_video),
         )
     }
 

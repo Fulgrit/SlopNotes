@@ -189,12 +189,12 @@ class SettingsViewModel(
         }
     }
 
-    fun createBackup(uri: Uri) {
+    fun createBackup(uri: Uri, includeVideos: Boolean = true) {
         if (_backupBusy.value) return
         viewModelScope.launch {
             _backupBusy.value = true
             try {
-                backupManager.createBackup(uri)
+                backupManager.createBackup(uri, includeVideos = includeVideos)
                 _events.send(R.string.backup_created)
             } catch (_: Exception) {
                 _events.send(R.string.backup_failed)

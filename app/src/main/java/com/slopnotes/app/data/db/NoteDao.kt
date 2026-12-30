@@ -74,4 +74,13 @@ interface NoteDao {
 
     @Query("UPDATE notes SET status = :status WHERE id = :id")
     suspend fun setStatus(id: Long, status: NoteStatus)
+
+    @Query("SELECT * FROM notes WHERE deletedAt IS NULL AND reminderAt IS NOT NULL AND reminderDismissed = 0 AND reminderAt > :nowMillis ORDER BY reminderAt ASC")
+    suspend fun getUpcomingReminders(nowMillis: Long): List<NoteEntity>
+
+    @Query("SELECT * FROM notes WHERE deletedAt IS NULL AND reminderAt IS NOT NULL AND reminderDismissed = 0")
+    suspend fun getActiveReminders(): List<NoteEntity>
+
+    @Query("UPDATE notes SET reminderAt = :reminderAt, reminderDismissed = :dismissed WHERE id = :id")
+    suspend fun setReminder(id: Long, reminderAt: Long?, dismissed: Boolean)
 }
